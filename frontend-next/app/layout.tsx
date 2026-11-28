@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AuthProvider } from "@/components/AuthProvider";
+import AuthModal from "@/components/AuthModal";
 
 export const metadata: Metadata = {
   title: "Match Matrix — Football with foresight",
@@ -29,7 +31,10 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider defaultTheme="dark" storageKey="epl-ui-theme">
-          {children}
+          <AuthProvider>
+            {children}
+            <AuthModal />
+          </AuthProvider>
         </ThemeProvider>
         <Analytics />
       </body>

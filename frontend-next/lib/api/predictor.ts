@@ -207,3 +207,29 @@ export async function fetchPrediction(
     domestic_form: raw.domestic_form,
   };
 }
+
+export async function fetchCurrentUser(token: string, signal?: AbortSignal): Promise<{ user_id: string }> {
+  if (!token) {
+    throw new Error("Please sign in");
+  }
+
+  const response = await fetch(`${API_ORIGIN}/me`, {
+    cache: "no-store",
+    signal,
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 401) {
+    throw new Error("Session invalid or expired");
+  }
+  if (response.status === 503) {
+    throw new Error("Authentication service unavailable");
+  }
+  if (!response.ok) {
+    throw new Error("Could not load current user");
+  }
+
+  return response.json() as Promise<{ user_id: string }>;
+}

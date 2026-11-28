@@ -128,3 +128,23 @@ test("fetchStandings and fetchFixtures capture fallback headers", async () => {
   assert.equal(standings.length, 1);
   assert.equal(standings[0].team, "Arsenal");
 });
+
+test("fetchCurrentUser calls /me with bearer token and handles 401/503", async () => {
+  const { api, calls } = client("https://backend.example/api", { user_id: "user-123" });
+  const me = await api.fetchCurrentUser("jwt-token-123");
+  assert.equal(me.user_id, "user-123");
+  assert.equal(calls[0].url, "https://backend.example/me");
+  assert.equal(calls[0].options.headers.Authorization, "Bearer jwt-token-123");
+
+  await assert.rejects(() => api.fetchCurrentUser(""), /Please sign in/);
+
+  for (const [status, pattern] of [[401, /Session invalid or expired/], [503, /Authentication service unavailable/]]) {
+    const exports = {};
+    vm.runInNewContext(compiled, {
+      exports,
+      process: { env: { NEXT_PUBLIC_API_URL: "https://backend.example" } },
+      fetch: async () => ({ ok: false, status, json: async () => ({}) }),
+    });
+    await assert.rejects(() => exports.fetchCurrentUser("token"), pattern);
+  }
+});
