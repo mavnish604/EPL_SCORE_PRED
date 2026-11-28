@@ -1,0 +1,53 @@
+name: Update match database
+
+on:
+  schedule:
+    # Daily at 01:17 UTC, which is 06:47 in India.
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-match-database
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      UPDATE_API_KEY: ${{ secrets.UPDATE_API_KEY }}
+
+    steps:
+      - name: Update EPL, La Liga and UCL
+        shell: bash
+        run: |
+          set -u
+
+          if [[ -z "$API_BASE_URL" || -z "$UPDATE_API_KEY" ]]; then
+            echo "API_BASE_URL or UPDATE_API_KEY is not configured."
+            exit 1
+          fi
+
+          failed=0
+
+          for league in epl laliga ucl; do
+            echo "Updating $league..."
+
+            if ! curl --fail-with-body --silent --show-error \
+              --connect-timeout 30 \
+              --max-time 900 \
+              --request POST \
+              --header "X-Update-Key: $UPDATE_API_KEY" \
+              "${API_BASE_URL%/}/update_data/${league}_db"; then
+              echo "Update failed for $league."
+              failed=1
+            fi
+
+            echo
+          done
+
+          exit "$failed"
