@@ -1,19 +1,19 @@
+import Link from "next/link";
+import Image from "next/image";
+
 export default function HeroHeader() {
   return (
-    <header className="relative flex items-center justify-between gap-8 overflow-hidden py-10 sm:py-14">
-      <div className="relative z-10">
-        <p className="eyebrow mb-4">A clearer view of the beautiful game</p>
-        <h1 className="text-[clamp(2.8rem,6.5vw,5rem)] font-semibold leading-[1.04] tracking-[-0.065em]">Football,<br /><span className="text-primary">with foresight.</span></h1>
-        <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">The fixtures. The forecasts. The bigger picture.</p>
+    <header className="relative my-6 isolate overflow-hidden rounded-3xl border border-border bg-[#18271f] dark:bg-[#152a36] px-6 py-8 text-[#f1f4e9] sm:px-10 sm:py-12">
+      <div className="relative z-10 max-w-[59%]">
+        <h1 className="text-[clamp(2rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.065em]">Match centre<span className="text-[#c1ed83] dark:text-primary">.</span></h1>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link href="/rankings?view=stats" className="rounded-full bg-[#c1ed83] dark:bg-primary px-4 py-2 text-sm font-bold text-[#182313]">Player stats</Link>
+          <Link href="/rankings?view=compare" className="rounded-full border border-white/35 bg-black/10 dark:bg-[#152a36] px-4 py-2 text-sm font-semibold">Compare players</Link>
+        </div>
       </div>
-      <div aria-hidden="true" className="pitch-art hidden w-[38%] max-w-[380px] shrink-0 rotate-[-8deg] md:block">
-        <svg viewBox="0 0 360 240" fill="none" className="w-full text-primary">
-          <rect x="20" y="20" width="320" height="200" rx="12" fill="currentColor" fillOpacity=".035" stroke="currentColor" strokeOpacity=".25" />
-          <path d="M180 20v200M20 70h55v100H20m320-100h-55v100h55M20 95h25v50H20m320-50h-25v50h25" stroke="currentColor" strokeOpacity=".25" />
-          <circle cx="180" cy="120" r="33" stroke="currentColor" strokeOpacity=".25" /><circle cx="180" cy="120" r="3" fill="currentColor" />
-          <path d="m85 155 60-73 62 70 55-71" stroke="currentColor" strokeOpacity=".4" strokeDasharray="5 6" />
-          {[[85,155],[145,82],[207,152],[262,81]].map(([x,y],i) => <g key={i}><circle cx={x} cy={y} r="17" fill="var(--background)" /><circle cx={x} cy={y} r="10" fill="currentColor" fillOpacity={i===3?1:.2} /><circle cx={x} cy={y} r="3" fill={i===3?"var(--background)":"currentColor"} /></g>)}
-        </svg>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[39%] bg-[radial-gradient(ellipse_at_bottom,#536b45,transparent_74%)]">
+        <Image src="/players/footylogos/kylian-mbappe.webp" alt="" width={480} height={480} sizes="24vw" className="absolute bottom-0 right-[33%] hidden h-[95%] w-auto object-contain opacity-75 sm:block" />
+        <Image src="/players/footylogos/erling-haaland.webp" alt="" width={480} height={480} sizes="26vw" className="absolute bottom-0 right-0 h-[96%] w-auto max-w-none object-contain" />
       </div>
     </header>
   );

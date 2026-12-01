@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { createRequire } from "node:module";
 import ts from "typescript";
 
 async function compile(relativePath) {
@@ -69,4 +70,28 @@ test("portraits require an unambiguous football player and club match and a prov
     assert.equal(res.status, 200);
     assert.equal((await res.json()).image, expected);
   }
+});
+
+test("position PCA retains one point per player and excludes identifiers, constant metrics and missing records", async () => {
+  const exports = {};
+  const require = createRequire(import.meta.url);
+  vm.runInNewContext(await compile("../lib/positionAnalysis.ts"), {
+    exports, require: id => id === "./playerMetrics" ? { metricLabel: key => key } : require(id),
+  });
+  const row = (id, minutes, value) => ({
+    player_id: id, ranking_id: id + 10, minutes_played: minutes, calculated_score: 900-id,
+    sot_p90: value, npxg_p90: value === null ? null : value * 2, other_p90: 4,
+  });
+  const rows = [row(1, 500, 0), row(1, 20, 10), row(2, 900, 1), row(3, 400, 2), row(4, 900, null)];
+  const model = exports.projectPosition(rows);
+  assert.deepEqual(Array.from(model.metrics), ["npxg_p90", "sot_p90"]);
+  assert.equal(model.points.length, 3);
+  assert.equal(model.excluded, 1);
+  assert.equal(model.variance.length, 1);
+  assert.ok(Math.abs(model.variance[0] - 1) < 1e-9);
+  assert.ok(Math.abs(model.points[1].coords[0]) < 1e-9);
+  assert.equal(model.points[0].player.minutes_played, 500);
+  assert.equal(exports.projectPosition([rows[0]]), null);
+  assert.equal(exports.percentile(2, [1, 2, 2, 3]), 50);
+  assert.equal(exports.measure({ minutes_played: 180, blocks: 6 }, "blocks"), 3);
 });

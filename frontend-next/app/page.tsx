@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Users } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { ArrowRight, ArrowUpRight, FlaskConical, LayoutGrid, Loader2 } from "lucide-react";
 import { usePrediction } from "@/hooks/usePrediction";
@@ -41,8 +43,9 @@ export default function Home() {
         <HeroHeader />
         <CompetitionSwitcher league={league} onChange={setLeague} />
         <div role="group" aria-label="Workspace" className="my-7 flex items-center justify-between gap-3 border-b border-border sm:my-9">
-          <div className="flex gap-6 sm:gap-8">
+          <div className="flex gap-3 sm:gap-8">
             {([{ key: "matchweek", label: "Matchweek", icon: LayoutGrid }, { key: "lab", label: "Match lab", icon: FlaskConical }] as const).map((item) => <button type="button" key={item.key} aria-pressed={workspace === item.key} onClick={() => setWorkspace(item.key)} className={`relative flex items-center gap-2 pb-4 text-xs font-semibold transition-colors sm:text-sm ${workspace === item.key ? "text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary" : "text-muted-foreground hover:text-foreground"}`}><item.icon aria-hidden="true" className="h-4 w-4" />{item.label}</button>)}
+            <Link href="/rankings" className="flex items-center gap-2 pb-4 text-xs font-bold text-primary sm:text-sm"><Users className="size-4" />Player rankings</Link>
           </div>
           <span className="hidden pb-4 text-[10px] uppercase tracking-widest text-muted-foreground sm:block">{competitions[league].region} / {competitions[league].code}</span>
         </div>

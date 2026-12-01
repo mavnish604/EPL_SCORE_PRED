@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Matchweek predictions, fixtures and projected standings for the Premier League, La Liga and Champions League.",
   icons: {
-    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>",
+    icon: "/matchmatrix.svg",
   },
 };
 

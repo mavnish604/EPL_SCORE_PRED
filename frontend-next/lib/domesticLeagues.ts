@@ -1,27 +1,26 @@
 export interface DomesticLeagueOption {
   label: string;
   value: string;
-  flag?: string;
   hasLimitedData?: boolean;
 }
 
 export const DOMESTIC_LEAGUES: DomesticLeagueOption[] = [
-  { label: "England", value: "england", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
-  { label: "Spain", value: "spain", flag: "🇪🇸" },
-  { label: "Italy", value: "italy", flag: "🇮🇹" },
-  { label: "Germany", value: "germany", flag: "🇩🇪" },
-  { label: "France", value: "france", flag: "🇫🇷" },
-  { label: "Netherlands", value: "netherlands", flag: "🇳🇱" },
-  { label: "Portugal", value: "portugal", flag: "🇵🇹" },
-  { label: "Norway", value: "norway", flag: "🇳🇴" },
-  { label: "Turkey", value: "turkey", flag: "🇹🇷" },
-  { label: "Belgium", value: "belgium", flag: "🇧🇪" },
-  { label: "Czech Republic", value: "czech-republic", flag: "🇨🇿", hasLimitedData: true },
-  { label: "Ukraine", value: "ukraine", flag: "🇺🇦", hasLimitedData: true },
-  { label: "Austria", value: "austria", flag: "🇦🇹" },
-  { label: "Greece", value: "greece", flag: "🇬🇷" },
-  { label: "Slovakia", value: "slovakia", flag: "🇸🇰", hasLimitedData: true },
-  { label: "Azerbaijan", value: "azerbaijan", flag: "🇦🇿", hasLimitedData: true },
+  { label: "England", value: "england" },
+  { label: "Spain", value: "spain" },
+  { label: "Italy", value: "italy" },
+  { label: "Germany", value: "germany" },
+  { label: "France", value: "france" },
+  { label: "Netherlands", value: "netherlands" },
+  { label: "Portugal", value: "portugal" },
+  { label: "Norway", value: "norway" },
+  { label: "Turkey", value: "turkey" },
+  { label: "Belgium", value: "belgium" },
+  { label: "Czech Republic", value: "czech-republic", hasLimitedData: true },
+  { label: "Ukraine", value: "ukraine", hasLimitedData: true },
+  { label: "Austria", value: "austria" },
+  { label: "Greece", value: "greece" },
+  { label: "Slovakia", value: "slovakia", hasLimitedData: true },
+  { label: "Azerbaijan", value: "azerbaijan", hasLimitedData: true },
 ];
 
 export type DomesticLeague = (typeof DOMESTIC_LEAGUES)[number]["value"];

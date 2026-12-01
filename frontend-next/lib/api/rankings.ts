@@ -45,6 +45,11 @@ export function leaderboardPath(position: Position, season: string, topFive: boo
   return `/rankings/${position}?${params}`;
 }
 
+export function cohortPath(position: Position, season: string, topFive = false) {
+  const params = new URLSearchParams({ season, include_outside_top_5: String(!topFive) });
+  return `/rankings/${position}?${params}`;
+}
+
 export function searchPath(query: string) {
   return `/rankings/search?${new URLSearchParams({ q: query.trim(), limit: "20" })}`;
 }

@@ -2,30 +2,14 @@
 
 import { useState } from "react";
 import { type PlayerStats, type StatRecord, positions } from "@/lib/api/rankings";
+import { statValue, metricLabel } from "@/lib/playerMetrics";
+import PeerCharts from "./PeerCharts";
 import PlayerPortrait from "./PlayerPortrait";
-
-export function statValue(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value.toLocaleString("en-GB", { maximumFractionDigits: 3 }) : "—";
-}
 
 const overview = {
   minutes_played: "Minutes", matches_played: "Matches", goals: "Goals", assists: "Assists",
   avg_rating: "Average rating", position_score: "Position score",
 } as const;
-
-const metricLabels: Record<string, string> = {
-  xa: "Expected assists", npxg: "Non-penalty expected goals", sot: "Shots on target",
-  xg_chain: "xG chain", xg_buildup: "xG buildup", succ_dribbles: "Successful dribbles",
-  psxg_minus_ga: "Post-shot xG minus goals conceded", goal_conversion_rate: "Goal conversion",
-};
-
-function label(field: string) {
-  const key = field.replace(/_(p90|pct)$/, "");
-  if (metricLabels[key]) return metricLabels[key];
-  const words = key.replaceAll("_plus_", " + ").replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 const metadata = new Set(["ranking_id", "player_id", "season", "team", "competitions", "position", "calculated_score", ...Object.keys(overview)]);
 
@@ -44,7 +28,7 @@ function MetricChart({ title, entries, percent }: {
         {entries.map(([key, value]) => (
           <div key={key}>
             <div className="mb-1.5 flex justify-between gap-4 text-sm">
-              <dt>{label(key)}</dt><dd className="font-semibold tabular-nums">{statValue(value)}{percent && value !== null && "%"}</dd>
+              <dt>{metricLabel(key)}</dt><dd className="font-semibold tabular-nums">{statValue(value)}{percent && value !== null && "%"}</dd>
             </div>
             <div aria-hidden="true" className="relative h-2 overflow-hidden rounded bg-muted">
               {value !== null && <span className="absolute h-full rounded bg-chart-1" style={{
@@ -64,7 +48,7 @@ function MetricChart({ title, entries, percent }: {
 
 function RecordMetrics({ record }: { record: StatRecord }) {
   const entries = Object.entries(record).filter((entry): entry is [string, number | null] =>
-    !metadata.has(entry[0]) && (entry[1] === null || typeof entry[1] === "number"),
+    !metadata.has(entry[0]) && typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] !== 0,
   );
   const percentage = (key: string) => key.endsWith("_pct") || key === "goal_conversion_rate";
   return <div className="grid items-start gap-4 md:grid-cols-2">
@@ -74,8 +58,8 @@ function RecordMetrics({ record }: { record: StatRecord }) {
   </div>;
 }
 
-export default function PlayerProfile({ data, initialPosition, initialTeam }: {
-  data: PlayerStats; initialPosition: string; initialTeam: string | null;
+export default function PlayerProfile({ data, initialPosition, initialTeam, onCompare, compareDisabled }: {
+  data: PlayerStats; initialPosition: string; initialTeam: string | null; onCompare: (record: PlayerStats["records"][number]) => void; compareDisabled: boolean;
 }) {
   const initial = data.records.findIndex(r => r.position === initialPosition && (!initialTeam || r.team === initialTeam));
   const [index, setIndex] = useState(Math.max(0, initial));
@@ -84,7 +68,7 @@ export default function PlayerProfile({ data, initialPosition, initialTeam }: {
 
   return (
     <article className="space-y-5">
-      <header className="flex flex-wrap items-center gap-6 rounded-3xl border border-border bg-card p-6">
+      <header className="profile-banner flex flex-wrap items-center gap-6 rounded-3xl border border-border bg-card p-6">
         <PlayerPortrait key={data.player_id + record.team} name={data.player_name} team={record.team} />
         <div className="min-w-0 flex-1 basis-48">
           <p className="mb-2 text-sm text-muted-foreground">{record.team} · {data.season}</p>
@@ -95,6 +79,7 @@ export default function PlayerProfile({ data, initialPosition, initialTeam }: {
           <p className="text-sm text-muted-foreground">Calculated score</p>
           <p className="mt-1 text-3xl font-bold text-primary">{statValue(record.calculated_score)} <span className="text-sm text-muted-foreground">/ 1000</span></p>
         </div>
+        <button disabled={compareDisabled} onClick={() => onCompare(record)} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{compareDisabled ? "Lineup full" : "Compare player"}</button>
       </header>
       {data.records.length > 1 && <section className="rounded-2xl border border-border bg-card p-5">
         <h3 className="mb-3 font-semibold">Compare position scores</h3>
@@ -110,12 +95,13 @@ export default function PlayerProfile({ data, initialPosition, initialTeam }: {
       </section>}
       <section>
         <h3 className="mb-3 text-xl font-semibold">Season stats <span className="text-sm text-muted-foreground">· {record.position}</span></h3>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
-          {Object.entries(overview).map(([key, title]) => <div key={key} className="bg-card p-4">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2">
+          {Object.entries(overview).filter(([key]) => typeof record[key] === "number" && record[key] !== 0).map(([key, title]) => <div key={key} className="rounded-xl border bg-card p-4">
             <dt className="text-sm text-muted-foreground">{title}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{statValue(record[key])}</dd>
           </div>)}
         </dl>
       </section>
+      <PeerCharts record={record} season={data.season} />
       <RecordMetrics record={record} />
     </article>
   );
