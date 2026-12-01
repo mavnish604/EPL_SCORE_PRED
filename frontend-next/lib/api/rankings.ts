@@ -50,6 +50,16 @@ export function cohortPath(position: Position, season: string, topFive = false) 
   return `/rankings/${position}?${params}`;
 }
 
+export function xiLeaderboardPath(position: Position, season: string, topFive = false) {
+  const params = new URLSearchParams({
+    season,
+    include_outside_top_5: String(!topFive),
+    limit: "10",
+    offset: "0",
+  });
+  return `/rankings/${position}?${params}`;
+}
+
 export function searchPath(query: string) {
   return `/rankings/search?${new URLSearchParams({ q: query.trim(), limit: "20" })}`;
 }
@@ -66,7 +76,7 @@ export class RankingsError extends Error {
   }
 }
 
-export async function requestRankings<T>(path: string, userId: string, signal: AbortSignal): Promise<T> {
+async function getBearerToken(userId: string, signal: AbortSignal): Promise<string> {
   if (!authClient) throw new Error("Sign-in is unavailable.");
   const { data, error } = await authClient.getSession();
   signal.throwIfAborted();
@@ -74,8 +84,12 @@ export async function requestRankings<T>(path: string, userId: string, signal: A
   if (!data?.session?.token || data.user.id !== userId) {
     throw new RankingsError("Sign in again to view player stats.", 401);
   }
+  return data.session.token;
+}
+
+async function fetchWithBearer<T>(path: string, token: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(`${API_ORIGIN}${path}`, {
-    signal, cache: "no-store", headers: { Authorization: `Bearer ${data.session.token}` },
+    signal, cache: "no-store", headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -85,4 +99,26 @@ export async function requestRankings<T>(path: string, userId: string, signal: A
     throw new RankingsError(typeof body?.detail === "string" ? body.detail : fallback, response.status);
   }
   return response.json();
+}
+
+export async function requestRankings<T>(path: string, userId: string, signal: AbortSignal): Promise<T> {
+  const token = await getBearerToken(userId, signal);
+  return fetchWithBearer<T>(path, token, signal);
+}
+
+export async function requestEuropeanXI(
+  season: string,
+  topFive: boolean,
+  userId: string,
+  signal: AbortSignal,
+): Promise<Partial<Record<Position, Rankings["players"]>>> {
+  const token = await getBearerToken(userId, signal);
+  const allPositions = Object.keys(positions) as Position[];
+  const entries = await Promise.all(
+    allPositions.map(async pos => {
+      const data = await fetchWithBearer<Rankings>(xiLeaderboardPath(pos, season, topFive), token, signal);
+      return [pos, data.players] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
 }

@@ -70,6 +70,22 @@ test("portraits require an unambiguous football player and club match and a prov
     assert.equal(res.status, 200);
     assert.equal((await res.json()).image, expected);
   }
+
+  const aliasExports = {};
+  vm.runInNewContext(portraitCode, { exports: aliasExports, URL, Response, AbortSignal,
+    fetch: async () => Response.json({
+      player: [{
+        strPlayer: "Rodrigo Hernandez",
+        strPlayerAlternate: "Rodri",
+        strSport: "Soccer",
+        strTeam: "Man City",
+        strRender: image,
+      }],
+    }),
+  });
+  const aliasRes = await aliasExports.GET({ nextUrl: new URL("https://local.example/api/player-portrait?name=Rodri&team=Manchester+City") });
+  assert.equal(aliasRes.status, 200);
+  assert.equal((await aliasRes.json()).image, image);
 });
 
 test("position PCA retains one point per player and excludes identifiers, constant metrics and missing records", async () => {

@@ -4,7 +4,12 @@ import portraits from "@/data/player-portraits.json";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-export default function PlayerPortrait({ name, team, compact = false }: { name: string; team: string; compact?: boolean }) {
+export default function PlayerPortrait({ name, team, compact = false, eager = false }: {
+  name: string;
+  team: string;
+  compact?: boolean;
+  eager?: boolean;
+}) {
   const slug = name.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const local = Object.hasOwn(portraits,slug) ? portraits[slug as keyof typeof portraits] : null;
   const [failedLocal,setFailedLocal] = useState<string | null>(null);
@@ -16,16 +21,25 @@ export default function PlayerPortrait({ name, team, compact = false }: { name: 
   useEffect(() => {
     if (useLocal || !team) return;
     const controller = new AbortController();
-    async function load() {
+    async function load(attempt = 0) {
       try {
         const query = new URLSearchParams({ name, team });
         const res = await fetch(`/api/player-portrait?${query}`, { signal: controller.signal });
+        if (res.status === 503 && attempt === 0) {
+          await new Promise(resolve => setTimeout(resolve, 700));
+          if (!controller.signal.aborted) return load(1);
+          return;
+        }
         if (!res.ok) return;
         const body = await res.json();
         if (!controller.signal.aborted) setImage(body.image);
       } catch {
         // Portraits are optional. Keep the initials visible when the provider is offline.
       }
+    }
+    if (eager) {
+      void load();
+      return () => controller.abort();
     }
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
@@ -35,7 +49,7 @@ export default function PlayerPortrait({ name, team, compact = false }: { name: 
     });
     if (figure.current) observer.observe(figure.current);
     return () => { observer.disconnect(); controller.abort(); };
-  }, [name, team, useLocal]);
+  }, [name, team, useLocal, eager]);
   const initials = name.split(/\s+/).filter((_, i, words) => i === 0 || i === words.length - 1)
     .map(word => word[0]).join("");
   return (

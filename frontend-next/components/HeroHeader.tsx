@@ -7,7 +7,8 @@ export default function HeroHeader() {
       <div className="relative z-10 max-w-[59%]">
         <h1 className="text-[clamp(2rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.065em]">Match centre<span className="text-[#c1ed83] dark:text-primary">.</span></h1>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/rankings?view=stats" className="rounded-full bg-[#c1ed83] dark:bg-primary px-4 py-2 text-sm font-bold text-[#182313]">Player stats</Link>
+          <Link href="/rankings?view=xi" className="rounded-full bg-[#c1ed83] dark:bg-primary px-4 py-2 text-sm font-bold text-[#182313]">European XI</Link>
+          <Link href="/rankings?view=stats" className="rounded-full border border-white/35 bg-black/10 dark:bg-[#152a36] px-4 py-2 text-sm font-semibold">Player stats</Link>
           <Link href="/rankings?view=compare" className="rounded-full border border-white/35 bg-black/10 dark:bg-[#152a36] px-4 py-2 text-sm font-semibold">Compare players</Link>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { defaultSeason, leaderboardPath, pageSize, playerPath, positions, searchPath,
   type PlayerStats, type Position, type Rankings, type SearchResults } from "@/lib/api/rankings";
 import { statValue } from "@/lib/playerMetrics";
+import EuropeanXI from "./EuropeanXI";
 import PositionMap from "./PositionMap";
 import PlayerProfile from "./PlayerProfile";
 import RankingsResource from "./RankingsResource";
@@ -61,7 +62,8 @@ function Explorer() {
   const rawId = Number(params.get("player"));
   const playerId = Number.isSafeInteger(rawId) && rawId > 0 ? rawId : null;
 
-  const view = playerId || query || params.get("view") === "stats" ? "stats" : params.get("view") === "compare" ? "compare" : "rankings";
+  const rawView = params.get("view");
+  const view = playerId || query || rawView === "stats" ? "stats" : rawView === "compare" ? "compare" : rawView === "xi" ? "xi" : "rankings";
 
   function href(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params.toString());
@@ -79,12 +81,12 @@ function Explorer() {
   return <>
     <header className="grid items-center gap-6 py-8 sm:py-12 md:grid-cols-[1fr_minmax(290px,38%)]">
       <div>
-        <h1 className="text-4xl font-semibold tracking-[-0.055em] sm:text-6xl">{view === "stats" ? "Player stats" : view === "compare" ? "Compare players" : "Player rankings"}<span className="text-primary">.</span></h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.055em] sm:text-6xl">{view === "stats" ? "Player stats" : view === "compare" ? "Compare players" : view === "xi" ? "European XI" : "Player rankings"}<span className="text-primary">.</span></h1>
       </div>
       {view === "rankings" && <PositionPitch position={position} select={p => change({ position: p, q: null, offset: null })} />}
     </header>
-    <nav aria-label="Player tools" className="mb-5 flex w-fit gap-1 rounded-2xl border bg-card p-1">
-      {([["rankings","Rankings"],["stats","Player stats"],["compare","Compare"]] as const).map(([key,title]) =>
+    <nav aria-label="Player tools" className="mb-5 flex w-fit flex-wrap gap-1 rounded-2xl border bg-card p-1">
+      {([["rankings","Rankings"],["xi","European XI"],["stats","Player stats"],["compare","Compare"]] as const).map(([key,title]) =>
         <Link key={key} href={href({view:key, player:null, team:null, q:null})} aria-current={view === key ? "page" : undefined}
           className="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
           {title}{key === "compare" && selected.length > 0 && ` (${selected.length})`}
@@ -133,6 +135,8 @@ function Explorer() {
               ))}</ul> : <p className="p-5">No players match this name.</p>}
             </RankingsResource>
           </section>
+        ) : view === "xi" ? (
+          <EuropeanXI season={season} topFive={topFive} onToggleTopFive={checked => change({ scope: checked ? "top5" : null, offset: null })} playerHref={playerHref} />
         ) : view === "stats" ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{["Erling Haaland","Kylian Mbappé","Bukayo Saka","Lamine Yamal"].map(name =>
             <Link key={name} href={href({view:"stats",q:name})} className="group overflow-hidden rounded-2xl border bg-gradient-to-t from-accent to-card p-4 hover:border-primary">
