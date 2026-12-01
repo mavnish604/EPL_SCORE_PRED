@@ -1,7 +1,7 @@
 import type { League, PredictionResult, UCLDomesticForm } from "@/types/prediction";
 import type { Standing } from "@/types/standings";
 
-const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "").replace(/\/api$/, "");
+export const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "").replace(/\/api$/, "");
 const API_BASE = `${API_ORIGIN}/api`;
 
 async function fetchJson<T>(input: RequestInfo, init?: RequestInit): Promise<T> {

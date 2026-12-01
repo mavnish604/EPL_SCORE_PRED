@@ -2,11 +2,13 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CheckCircle2, ChevronDown, Github, LogIn, LogOut, RefreshCw, ShieldAlert, User } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function Navbar() {
+  const onRankings = usePathname() === "/rankings";
   const { user, loading, backendVerified, backendError, openAuthModal, signOut, refreshSession } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -40,16 +42,17 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          <span className="hidden text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground md:block">
-            Your matchday advantage
-          </span>
+          <Link href="/rankings" aria-current={onRankings ? "page" : undefined}
+            className={`rounded-lg px-2 py-2 text-sm font-semibold hover:text-foreground ${onRankings ? "text-primary" : "text-muted-foreground"}`}>
+            Rankings
+          </Link>
 
           <a
             href="https://github.com/mavnish604/EPL_SCORE_PRED"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="View source on GitHub"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="hidden h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground sm:flex"
           >
             <Github className="h-4 w-4" />
           </a>
@@ -70,7 +73,7 @@ export default function Navbar() {
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary">
                   <User className="h-3 w-3" />
                 </span>
-                <span className="max-w-[110px] truncate">{displayName}</span>
+                <span className="sr-only max-w-[110px] truncate sm:not-sr-only">{displayName}</span>
                 <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
 

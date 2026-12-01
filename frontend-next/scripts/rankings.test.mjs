@@ -1,0 +1,72 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import ts from "typescript";
+
+async function compile(relativePath) {
+  const source = await readFile(new URL(relativePath, import.meta.url), "utf8");
+  return ts.transpileModule(source, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
+  } }).outputText;
+}
+
+const rankingsCode = await compile("../lib/api/rankings.ts");
+const portraitCode = await compile("../app/api/player-portrait/route.ts");
+
+function rankingsClient(session, fetch) {
+  const exports = {};
+  vm.runInNewContext(rankingsCode, { exports, URLSearchParams, fetch,
+    require: id => id === "@/lib/auth" ? { authClient: { getSession: session } } : { API_ORIGIN: "https://backend.example" },
+  });
+  return exports;
+}
+
+test("all protected reads use the current account's fresh bearer and the backend origin", async () => {
+  let sessions = 0;
+  const requests = [];
+  const api = rankingsClient(async () => ({ data: { user: { id: "user" }, session: { token: String(++sessions) } } }),
+    async (url, init) => { requests.push({ url, init }); return Response.json({}); });
+  const paths = [api.leaderboardPath("Winger", "2026-2027", true, 20), api.searchPath(" Di María "), api.playerPath(19, "2025-2026")];
+  for (const path of paths) await api.requestRankings(path, "user", new AbortController().signal);
+  assert.deepEqual(requests.map(r => r.url), [
+    "https://backend.example/rankings/Winger?season=2026-2027&include_outside_top_5=false&limit=21&offset=20",
+    "https://backend.example/rankings/search?q=Di+Mar%C3%ADa&limit=20",
+    "https://backend.example/rankings/player/19?season=2025-2026",
+  ]);
+  assert.deepEqual(requests.map(r => r.init.headers.Authorization), ["Bearer 1", "Bearer 2", "Bearer 3"]);
+  assert.ok(requests.every(r => r.init.cache === "no-store"));
+});
+
+test("missing or switched accounts cannot fetch rankings, and backend errors retain status and detail", async () => {
+  for (const data of [null, { user: { id: "other" }, session: { token: "other-session" } }]) {
+    const api = rankingsClient(async () => ({ data }), () => assert.fail("unexpected rankings request"));
+    await assert.rejects(api.requestRankings("/rankings/ST", "user", new AbortController().signal), { status: 401 });
+  }
+  for (const status of [401, 404, 503]) {
+    const api = rankingsClient(async () => ({ data: { user: { id: "user" }, session: { token: "jwt" } } }),
+      () => Response.json({ detail: "Backend detail" }, { status }));
+    await assert.rejects(api.requestRankings("/rankings/ST", "user", new AbortController().signal), { status, message: "Backend detail" });
+  }
+});
+
+test("portraits require an unambiguous football player and club match and a provider image URL", async () => {
+  const image = "https://r2.thesportsdb.com/images/media/player/thumb/one.jpg";
+  const player = { strPlayer: "Di María", strSport: "Soccer", strTeam: "Benfica", strThumb: image };
+  for (const [rows, expected] of [
+    [[player], image], [null, null], [[player, player], null],
+    [[{ ...player, strSport: "Basketball" }], null], [[{ ...player, strTeam: "Another club" }], null],
+    [[{ ...player, strThumb: "https://other.example/test.jpg" }], null],
+  ]) {
+    const exports = {};
+    vm.runInNewContext(portraitCode, { exports, URL, Response, AbortSignal,
+      fetch: async url => {
+        assert.equal(url.searchParams.get("p"), "Di Maria");
+        return Response.json({ player: rows });
+      },
+    });
+    const res = await exports.GET({ nextUrl: new URL("https://local.example/api/player-portrait?name=Di+Maria&team=Benfica") });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).image, expected);
+  }
+});
