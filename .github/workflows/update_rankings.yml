@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Trigger player score recomputation
         env:
-          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
           UPDATE_API_KEY: ${{ secrets.UPDATE_API_KEY }}
           SEASON: ${{ github.event.inputs.season || '2026-2027' }}
         run: |
