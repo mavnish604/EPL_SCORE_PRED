@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PlayerPortrait from "./PlayerPortrait";
 import PlayerComparison, { comparisonLimit, type ComparedPlayer } from "./PlayerComparison";
 import Link from "next/link";
@@ -11,7 +11,9 @@ import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { defaultSeason, leaderboardPath, pageSize, playerPath, positions, searchPath,
   type PlayerStats, type Position, type Rankings, type SearchResults } from "@/lib/api/rankings";
+import { benchmarkPlayers, type BenchmarkPlayer } from "@/lib/benchmarkPlayers";
 import { statValue } from "@/lib/playerMetrics";
+import BenchmarkProfile from "./BenchmarkProfile";
 import EuropeanXI from "./EuropeanXI";
 import PositionMap from "./PositionMap";
 import PlayerProfile from "./PlayerProfile";
@@ -49,9 +51,43 @@ export default function RankingsExplorer() {
   return <Explorer key={user?.id ?? "guest"} />;
 }
 
+const LINEUP_STORAGE_KEY = "lapausa-compare-lineup";
+
 function Explorer() {
-  const [selected, setSelected] = useState<ComparedPlayer[]>([]);
+  const [selected, setSelected] = useState<ComparedPlayer[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = window.sessionStorage.getItem(LINEUP_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as ComparedPlayer[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [activeBenchmark, setActiveBenchmark] = useState<BenchmarkPlayer | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const params = useSearchParams();
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(LINEUP_STORAGE_KEY, JSON.stringify(selected));
+    } catch {
+      // Ignore storage quota or privacy-mode errors.
+    }
+  }, [selected]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (searchInputRef.current) {
+        e.preventDefault();
+        searchInputRef.current.focus();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const { user, loading, sessionUnavailable, refreshSession, isAuthConfigured, openAuthModal } = useAuth();
   const rawPosition = params.get("position") ?? "ST";
   const position = Object.hasOwn(positions, rawPosition) ? rawPosition as Position : "ST";
@@ -83,13 +119,13 @@ function Explorer() {
   return <>
     <header className="grid items-center gap-6 py-8 sm:py-12 md:grid-cols-[1fr_minmax(290px,38%)]">
       <div>
-        <h1 className="text-4xl font-semibold tracking-[-0.055em] sm:text-6xl">{view === "stats" ? "Player stats" : view === "compare" ? "Compare players" : view === "xi" ? "European XI" : "Player rankings"}<span className="text-primary">.</span></h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">{view === "stats" ? "Player stats" : view === "compare" ? "Compare players" : view === "xi" ? "European XI" : "Player rankings"}</h1>
       </div>
-      {view === "rankings" && <PositionPitch position={position} select={p => change({ position: p, q: null, offset: null })} />}
+      {view === "rankings" && !activeBenchmark && <PositionPitch position={position} select={p => { setActiveBenchmark(null); change({ position: p, q: null, offset: null }); }} />}
     </header>
     <nav aria-label="Player tools" className="mb-5 flex w-fit flex-wrap gap-1 rounded-2xl border bg-card p-1">
       {([["rankings","Rankings"],["xi","European XI"],["stats","Player stats"],["compare","Compare"]] as const).map(([key,title]) =>
-        <Link key={key} href={href({view:key, player:null, team:null, q:null})} aria-current={view === key ? "page" : undefined}
+        <Link key={key} href={href({view:key, player:null, team:null, q:null})} aria-current={view === key ? "page" : undefined} onClick={() => setActiveBenchmark(null)}
           className="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
           {title}{key === "compare" && selected.length > 0 && ` (${selected.length})`}
         </Link>)}
@@ -115,13 +151,24 @@ function Explorer() {
             change({ q: String(new FormData(e.currentTarget).get("q") || "").trim(), offset: null });
           }}>
             <label className="grid min-w-0 gap-1 text-sm font-medium">Find a player
-              <input key={query} name="q" defaultValue={query} placeholder="Player name" type="search" className={field} />
+              <input ref={searchInputRef} key={query} name="q" defaultValue={query} placeholder="Player name (press /)" type="search" className={field} />
             </label>
             <Button type="submit" variant="secondary" className="h-10"><Search aria-hidden="true" />Search</Button>
           </form>}
           <span className="text-sm font-semibold text-muted-foreground">Season {season}</span>
         </div>
-        {view === "compare" && <PlayerComparison selected={selected} remove={id => setSelected(rows => rows.filter(row => row.player_id !== id))} />}
+        {view === "compare" && (
+          <PlayerComparison
+            season={season}
+            selected={selected}
+            onAdd={player =>
+              setSelected(rows =>
+                [...rows.filter(r => r.player_id !== player.player_id), player].slice(0, comparisonLimit),
+              )
+            }
+            remove={id => setSelected(rows => rows.filter(row => row.player_id !== id))}
+          />
+        )}
         {playerId ? <RankingsResource<PlayerStats> path={playerPath(playerId, season)} loadingLabel="Loading player stats">
           {data => <PlayerProfile key={playerId + season} data={data} initialPosition={position} initialTeam={params.get("team")} compareDisabled={selected.length >= comparisonLimit && !selected.some(p => p.player_id === data.player_id)}
             onCompare={record => {
@@ -146,55 +193,135 @@ function Explorer() {
           <EuropeanXI season={season} topFive={topFive} onToggleTopFive={checked => change({ scope: checked ? "top5" : null, offset: null })} playerHref={playerHref} />
         ) : view === "stats" ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{["Erling Haaland","Kylian Mbappé","Bukayo Saka","Lamine Yamal"].map(name =>
-            <Link key={name} href={href({view:"stats",q:name})} className="group overflow-hidden rounded-2xl border bg-gradient-to-t from-accent to-card p-4 hover:border-primary">
+            <Link key={name} href={href({view:"stats",q:name})} className="group overflow-hidden rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary hover:bg-accent/40">
               <PlayerPortrait name={name} team="" /><strong className="mt-3 block">{name}</strong>
             </Link>)}</div>
+        ) : activeBenchmark ? (
+          <BenchmarkProfile
+            player={activeBenchmark}
+            onBack={() => setActiveBenchmark(null)}
+            isSelected={selected.some(r => r.player_id === activeBenchmark.player_id)}
+            compareDisabled={selected.length >= comparisonLimit}
+            onCompare={() => {
+              const record = activeBenchmark.record;
+              setSelected(rows =>
+                rows.some(r => r.player_id === activeBenchmark.player_id)
+                  ? rows.filter(r => r.player_id !== activeBenchmark.player_id)
+                  : [
+                      ...rows,
+                      {
+                        ...record,
+                        player_id: activeBenchmark.player_id,
+                        player_name: activeBenchmark.name,
+                        role: record.position,
+                      },
+                    ].slice(0, comparisonLimit),
+              );
+              setActiveBenchmark(null);
+              change({ view: "compare", q: null, player: null, team: null });
+            }}
+          />
         ) : (
-          <section className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
-              <h2 className="text-xl font-semibold">{positions[position]} rankings</h2>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={topFive}
-                className="size-4 accent-primary" onChange={e => change({ scope: e.target.checked ? "top5" : null, offset: null })} />Top five leagues only</label>
-            </div>
-            <RankingsResource<Rankings> path={leaderboardPath(position, season, topFive, offset)} loadingLabel="Loading rankings">
-              {({ players }) => <>
-                {players.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-                  <caption className="sr-only">{positions[position]} rankings for {season}. Calculated scores are out of 1000.</caption>
-                  <thead className="bg-muted/50 text-muted-foreground"><tr>
-                    {["Rank", "Player", "Minutes", "Score / 1000", "Compare"].map(h => <th scope="col" key={h} className="px-3 py-3 font-medium sm:px-5">{h}</th>)}
-                  </tr></thead>
-                  <tbody className="divide-y divide-border">{players.slice(0, pageSize).map((p, i) => <tr key={p.ranking_id} className="hover:bg-accent/60">
-                    <td className="px-3 py-3 tabular-nums text-muted-foreground sm:px-5">{offset + i + 1}</td>
-                    <td className="px-3 py-3 sm:px-5"><div className="flex items-center gap-3"><PlayerPortrait compact name={p.player_name} team={p.team} /><div><Link href={playerHref(p.player_id, p.team)} className="font-bold hover:text-primary hover:underline">{p.player_name}</Link>
-                      <span className="block text-xs text-muted-foreground">{p.team}</span></div></div></td>
-                    <td className="px-3 py-3 tabular-nums sm:px-5">{statValue(p.minutes_played)}</td>
-                    <td className="px-3 py-3 sm:px-5"><div className="flex items-center gap-2">
-                      <span className="w-9 tabular-nums">{statValue(p.calculated_score)}</span>
-                      <span aria-hidden="true" className="h-2 w-12 overflow-hidden rounded bg-muted sm:w-24">
-                        <span className="block h-full rounded bg-primary" style={{ width: `${(p.calculated_score ?? 0) / 10}%` }} />
-                      </span>
-                    </div></td>
-                    <td className="px-3 py-3"><button type="button"
-                      aria-label={`Compare ${p.player_name} for ${p.team}`}
-                      aria-pressed={selected.some(row => row.player_id === p.player_id)}
-                      disabled={selected.length >= comparisonLimit && !selected.some(row => row.player_id === p.player_id)}
-                      className="rounded-full border px-3 py-1.5 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:opacity-40"
-                      onClick={() => setSelected(rows => rows.some(row => row.player_id === p.player_id)
-                        ? rows.filter(row => row.player_id !== p.player_id) : [...rows, { ...p, role: position }].slice(0, comparisonLimit))}>
-                      {selected.some(row => row.player_id === p.player_id) ? "Selected" : "Compare"}
-                    </button></td>
-                  </tr>)}</tbody>
-                </table></div> : <p className="p-5">No ranked players for this selection.</p>}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm">
-                  <span className="text-muted-foreground">{players.length ? `Ranks ${offset + 1}–${offset + Math.min(players.length, pageSize)}` : "0 results"}</span>
-                  <div className="flex gap-2">
-                    <Button variant="outline" disabled={!offset} onClick={() => change({ offset: String(Math.max(0, offset - pageSize)) })}>Previous</Button>
-                    <Button variant="outline" disabled={players.length <= pageSize} onClick={() => change({ offset: String(offset + pageSize) })}>Next</Button>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <section className="overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
+                <h2 className="text-xl font-semibold">{positions[position]} rankings</h2>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={topFive}
+                  className="size-4 accent-primary" onChange={e => change({ scope: e.target.checked ? "top5" : null, offset: null })} />Top five leagues only</label>
+              </div>
+              <RankingsResource<Rankings> path={leaderboardPath(position, season, topFive, offset)} loadingLabel="Loading rankings">
+                {({ players }) => <>
+                  {players.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+                    <caption className="sr-only">{positions[position]} rankings for {season}. Calculated scores are out of 1000.</caption>
+                    <thead className="bg-muted/50 text-muted-foreground"><tr>
+                      {["Rank", "Player", "Minutes", "Score / 1000", "Compare"].map(h => <th scope="col" key={h} className="px-3 py-3 font-medium sm:px-5">{h}</th>)}
+                    </tr></thead>
+                    <tbody className="divide-y divide-border">{players.slice(0, pageSize).map((p, i) => <tr key={p.ranking_id} className="hover:bg-accent/60">
+                      <td className="px-3 py-3 tabular-nums text-muted-foreground sm:px-5">{offset + i + 1}</td>
+                      <td className="px-3 py-3 sm:px-5"><div className="flex items-center gap-3"><PlayerPortrait compact name={p.player_name} team={p.team} /><div><Link href={playerHref(p.player_id, p.team)} className="font-bold hover:text-primary hover:underline">{p.player_name}</Link>
+                        <span className="block text-xs text-muted-foreground">{p.team}</span></div></div></td>
+                      <td className="px-3 py-3 tabular-nums sm:px-5">{statValue(p.minutes_played)}</td>
+                      <td className="px-3 py-3 sm:px-5"><div className="flex items-center gap-2">
+                        <span className="w-9 tabular-nums">{statValue(p.calculated_score)}</span>
+                        <span aria-hidden="true" className="h-2 w-12 overflow-hidden rounded bg-muted sm:w-24">
+                          <span className="block h-full rounded bg-primary" style={{ width: `${(p.calculated_score ?? 0) / 10}%` }} />
+                        </span>
+                      </div></td>
+                      <td className="px-3 py-3"><button type="button"
+                        aria-label={`Compare ${p.player_name} for ${p.team}`}
+                        aria-pressed={selected.some(row => row.player_id === p.player_id)}
+                        disabled={selected.length >= comparisonLimit && !selected.some(row => row.player_id === p.player_id)}
+                        className="rounded-full border px-3 py-1.5 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:opacity-40"
+                        onClick={() => setSelected(rows => rows.some(row => row.player_id === p.player_id)
+                          ? rows.filter(row => row.player_id !== p.player_id) : [...rows, { ...p, role: position }].slice(0, comparisonLimit))}>
+                        {selected.some(row => row.player_id === p.player_id) ? "Selected" : "Compare"}
+                      </button></td>
+                    </tr>)}</tbody>
+                  </table></div> : <p className="p-5">No ranked players for this selection.</p>}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm">
+                    <span className="text-muted-foreground">{players.length ? `Ranks ${offset + 1}–${offset + Math.min(players.length, pageSize)}` : "0 results"}</span>
+                    <div className="flex gap-2">
+                      <Button variant="outline" disabled={!offset} onClick={() => change({ offset: String(Math.max(0, offset - pageSize)) })}>Previous</Button>
+                      <Button variant="outline" disabled={players.length <= pageSize} onClick={() => change({ offset: String(offset + pageSize) })}>Next</Button>
+                    </div>
                   </div>
-                </div>
-              </>}
-            </RankingsResource>
-          </section>
+                </>}
+              </RankingsResource>
+            </section>
+
+            <aside aria-label="Benchmark players" className="overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="border-b border-border px-5 py-4">
+                <h2 className="text-lg font-semibold tracking-tight">Benchmark 3</h2>
+                <p className="text-xs text-muted-foreground">{positions[position]} reference seasons</p>
+              </div>
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Three benchmark players for {positions[position]}</caption>
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
+                  <tr>
+                    <th scope="col" className="px-4 py-2.5 font-medium">Player</th>
+                    <th scope="col" className="px-4 py-2.5 text-right font-medium">Season stats</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {benchmarkPlayers[position].map(bp => (
+                    <tr
+                      key={bp.name + bp.season}
+                      onClick={() => setActiveBenchmark(bp)}
+                      className="cursor-pointer align-top transition-colors hover:bg-accent/60"
+                    >
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation();
+                            setActiveBenchmark(bp);
+                          }}
+                          className="flex items-center gap-3 text-left"
+                        >
+                          <PlayerPortrait compact eager historical name={bp.name} team={bp.team} />
+                          <div className="min-w-0">
+                            <p className="truncate font-bold hover:text-primary hover:underline">{bp.name}</p>
+                            <p className="truncate text-xs text-muted-foreground">{bp.team}</p>
+                            <p className="text-[11px] font-medium text-primary">{bp.season}</p>
+                          </div>
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        <dl className="inline-grid grid-cols-3 gap-x-2.5 gap-y-0.5 text-right">
+                          {bp.stats.map(st => (
+                            <div key={st.label}>
+                              <dt className="text-[10px] text-muted-foreground">{st.label}</dt>
+                              <dd className="text-xs font-bold">{st.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </aside>
+          </div>
         )}
         {(view === "rankings" || view === "compare") &&
           <PositionMap position={position} season={season} topFive={topFive} playerHref={playerHref} />}

@@ -28,7 +28,7 @@ function MapContent({rows, playerHref}: { rows:RankedPlayer[]; playerHref:(id:nu
       <div className="flex flex-col justify-center gap-3 border-t border-border p-5 md:border-l md:border-t-0">
         <label className="grid gap-1 text-xs text-muted-foreground">Inspect player
           <select value={active} onChange={e=>setIndex(Number(e.target.value))} className="min-w-0 rounded-lg border bg-background p-2 text-sm text-foreground">
-            {model.points.map(({player:p},i)=><option key={p.player_id} value={i}>{p.player_name} · {p.team}</option>)}
+            {model.points.map(({player:p},i)=><option key={p.player_id} value={i}>{p.player_name} ({p.team})</option>)}
           </select>
         </label>
         <PlayerPortrait key={player.player_id} compact name={player.player_name} team={player.team}/>
@@ -38,7 +38,7 @@ function MapContent({rows, playerHref}: { rows:RankedPlayer[]; playerHref:(id:nu
       </div>
     </div>
     <details className="border-t px-5 py-3 text-xs leading-relaxed text-muted-foreground">
-      <summary className="cursor-pointer">{model.points.length.toLocaleString()} players · {Math.round(100*model.variance.reduce((a,b)=>a+b,0))}% of variation shown</summary>
+      <summary className="cursor-pointer">{model.points.length.toLocaleString()} players, {Math.round(100*model.variance.reduce((a,b)=>a+b,0))}% of variation shown</summary>
       <p className="mt-2">Nearby dots have similar role stats. Each player uses their highest-minute club record in this selection. Counts are converted to per 90, extremes capped at the 2nd and 98th percentiles, and each metric standardized. Missing values use the cohort mean.{model.excluded>0 && ` ${model.excluded} players lacked usable metrics.`}</p>
       <p className="mt-1">{model.metrics.map(measureLabel).join(" · ")}</p>
       <p className="mt-1">{model.variance.map((v,i)=>`PC${i+1} · ${(100*v).toFixed(1)}%`).join("　")}</p>

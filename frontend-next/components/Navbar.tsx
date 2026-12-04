@@ -4,11 +4,14 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, ChevronDown, Github, LogIn, LogOut, RefreshCw, ShieldAlert, User } from "lucide-react";
+import LapausaLogo from "@/components/LapausaLogo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function Navbar() {
-  const onRankings = usePathname() === "/rankings";
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const onRankings = pathname === "/rankings";
   const { user, loading, backendVerified, backendError, openAuthModal, signOut, refreshSession } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -27,24 +30,24 @@ export default function Navbar() {
   const displayName = user?.name || user?.email || "Account";
 
   return (
-    <nav aria-label="Main navigation" className="border-b border-border bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-3">
-          <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
-              <path d="M3 18V6l9 9 9-9v12" />
-            </svg>
-          </span>
-          <span className="text-base font-extrabold tracking-tight">
-            match<span className="font-medium text-muted-foreground">matrix</span>
-            <span className="text-primary">.</span>
-          </span>
+    <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+        <Link href="/" className="text-foreground transition-opacity hover:opacity-90">
+          <LapausaLogo className="h-7 w-auto sm:h-8" />
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Link href="/" aria-current={onHome ? "page" : undefined}
+            className={`hidden rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:inline-block ${onHome ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
+            Matches
+          </Link>
           <Link href="/rankings" aria-current={onRankings ? "page" : undefined}
-            className={`rounded-lg px-2 py-2 text-sm font-semibold hover:text-foreground ${onRankings ? "text-primary" : "text-muted-foreground"}`}>
+            className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${onRankings ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
             Rankings
+          </Link>
+          <Link href="/rankings?view=xi"
+            className="hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-block">
+            European XI
           </Link>
 
           <a

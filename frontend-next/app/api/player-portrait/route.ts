@@ -75,6 +75,7 @@ function playerNames(p: SportsDbPlayer) {
 export async function GET(request: NextRequest) {
   const name = request.nextUrl.searchParams.get("name")?.trim();
   const team = request.nextUrl.searchParams.get("team")?.trim();
+  const historical = request.nextUrl.searchParams.get("historical") === "1";
   if (!name || !team || name.length > 150 || team.length > 150) {
     return Response.json({ image: null }, { status: 400 });
   }
@@ -87,11 +88,11 @@ export async function GET(request: NextRequest) {
     const { player } = await response.json() as { player: SportsDbPlayer[] | null };
     const targetName = normalize(name);
     const targetClub = normalizeClub(team);
-    const matches = (player ?? []).filter(p =>
-      p.strSport === "Soccer"
-      && playerNames(p).includes(targetName)
-      && normalizeClub(p.strTeam) === targetClub,
+    const nameMatches = (player ?? []).filter(p =>
+      p.strSport === "Soccer" && playerNames(p).includes(targetName),
     );
+    const clubMatches = nameMatches.filter(p => normalizeClub(p.strTeam) === targetClub);
+    const matches = clubMatches.length > 0 ? clubMatches : historical ? nameMatches : [];
     const match = matches.length === 1 ? matches[0] : null;
     const image = [match?.strCutout, match?.strThumb, match?.strRender].find(src =>
       src && /^https:\/\/(?:[a-z0-9-]+\.)?thesportsdb\.com\/images\/media\/player\//i.test(src),

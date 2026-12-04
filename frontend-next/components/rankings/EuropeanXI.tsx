@@ -33,13 +33,13 @@ function PitchPlayer({
       href={playerHref(slot.player.player_id, slot.player.team)}
       className={`group flex flex-col items-center text-center focus:outline-none ${className}`}
     >
-      <div className="relative rounded-full p-0.5 ring-2 ring-white/25 transition group-hover:ring-[#91edb1] group-focus-visible:ring-[#91edb1]">
+      <div className="relative rounded-full p-0.5 ring-2 ring-white/25 transition group-hover:ring-[#00d26a] group-focus-visible:ring-[#00d26a]">
         <PlayerPortrait compact eager name={slot.player.player_name} team={slot.player.team} />
-        <span className="absolute -bottom-1 -right-1 rounded-md bg-[#0b1017]/90 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#91edb1] ring-1 ring-white/15">
+        <span className="absolute -bottom-1 -right-1 rounded-md bg-[#0e1113]/95 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#00d26a] ring-1 ring-white/15">
           {slot.position}
         </span>
       </div>
-      <span className="mt-2 max-w-[6.25rem] truncate text-xs font-bold text-white group-hover:text-[#91edb1] sm:max-w-[8.5rem] sm:text-sm">
+      <span className="mt-2 max-w-[6.25rem] truncate text-xs font-bold text-white group-hover:text-[#00d26a] sm:max-w-[8.5rem] sm:text-sm">
         {slot.player.player_name}
       </span>
       <span className="max-w-[6.25rem] truncate text-[10px] text-white/70 sm:max-w-[8.5rem] sm:text-[11px]">
@@ -127,7 +127,7 @@ export default function EuropeanXI({
         <p className="p-6 text-sm text-muted-foreground">No ranked players available for this selection.</p>
       ) : (
         <div className="p-3 sm:p-5">
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(180deg,#163824_0%,#112b1c_50%,#163824_100%)] px-3 py-6 sm:px-8 sm:py-8">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#12301f] px-3 py-6 sm:px-8 sm:py-8">
             <div aria-hidden="true" className="pointer-events-none absolute inset-3 rounded-xl border border-white/15">
               <div className="absolute inset-x-[24%] top-0 h-[14%] border border-t-0 border-white/15" />
               <div className="absolute inset-x-0 top-1/2 border-t border-white/15" />

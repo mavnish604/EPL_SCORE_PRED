@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Users } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
-import { ArrowRight, ArrowUpRight, FlaskConical, LayoutGrid, Loader2 } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, FlaskConical, LayoutGrid, Loader2 } from "lucide-react";
 import { usePrediction } from "@/hooks/usePrediction";
 import Navbar from "@/components/Navbar";
 import HeroHeader from "@/components/HeroHeader";
@@ -47,7 +47,7 @@ export default function Home() {
             {([{ key: "matchweek", label: "Matchweek", icon: LayoutGrid }, { key: "lab", label: "Match lab", icon: FlaskConical }] as const).map((item) => <button type="button" key={item.key} aria-pressed={workspace === item.key} onClick={() => setWorkspace(item.key)} className={`relative flex items-center gap-2 pb-4 text-xs font-semibold transition-colors sm:text-sm ${workspace === item.key ? "text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary" : "text-muted-foreground hover:text-foreground"}`}><item.icon aria-hidden="true" className="h-4 w-4" />{item.label}</button>)}
             <Link href="/rankings" className="flex items-center gap-2 pb-4 text-xs font-bold text-primary sm:text-sm"><Users className="size-4" />Player rankings</Link>
           </div>
-          <span className="hidden pb-4 text-[10px] uppercase tracking-widest text-muted-foreground sm:block">{competitions[league].region} / {competitions[league].code}</span>
+          <span className="hidden pb-4 text-xs text-muted-foreground sm:block">{competitions[league].region}</span>
         </div>
 
         {workspace === "matchweek" ? (
@@ -62,11 +62,35 @@ export default function Home() {
           />
         ) : (
           <div className="space-y-6">
-            <div className="flex items-end justify-between gap-4"><div><p className="eyebrow mb-2">Your teams. Your fixture.</p><h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Build the matchup.</h2></div><ArrowUpRight aria-hidden="true" className="h-7 w-7 text-primary" /></div>
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Build the matchup</h2>
+            </div>
             <section aria-label="Match setup" className="overflow-hidden rounded-3xl border border-border bg-card">
               <div className="grid items-start gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto_1fr]">
                 <div className="space-y-4"><TeamSelector key={league + "-home"} label="Home team" teams={teams} selected={homeTeam} onChange={setHomeTeam} isLoading={teamsLoading || loading} side="home" disabledTeam={awayTeam} isUcl={isUcl} />{isUcl && domesticLeagueSelect("home")}</div>
-                <span aria-hidden="true" className="self-center text-center text-xs font-semibold text-muted-foreground/60">VS</span>
+                <div className="flex items-center justify-center self-center">
+                  <button
+                    type="button"
+                    aria-label="Swap home and away teams"
+                    title="Swap home and away teams"
+                    disabled={loading || teamsLoading || (!homeTeam && !awayTeam)}
+                    onClick={() => {
+                      const prevHome = homeTeam;
+                      const prevAway = awayTeam;
+                      setHomeTeam(prevAway);
+                      setAwayTeam(prevHome);
+                      if (isUcl) {
+                        const prevHomeLeague = homeLeague;
+                        const prevAwayLeague = awayLeague;
+                        setHomeLeague(prevAwayLeague);
+                        setAwayLeague(prevHomeLeague);
+                      }
+                    }}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-40"
+                  >
+                    <ArrowLeftRight className="h-4 w-4" />
+                  </button>
+                </div>
                 <div className="space-y-4"><TeamSelector key={league + "-away"} label="Away team" teams={teams} selected={awayTeam} onChange={setAwayTeam} isLoading={teamsLoading || loading} side="away" disabledTeam={homeTeam} isUcl={isUcl} />{isUcl && domesticLeagueSelect("away")}</div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-muted/30 px-6 py-5 sm:px-8"><p className="max-w-sm text-xs leading-relaxed text-muted-foreground">{isUcl ? "Recent home and away form, adjusted for this matchup." : "A fresh forecast from recent form and expected goals."}</p><button type="button" onClick={predict} disabled={loading || teamsLoading || !homeTeam || !awayTeam || homeTeam === awayTeam} className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-7 text-xs font-bold text-primary-foreground transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">{loading ? <><Loader2 className="h-4 w-4 animate-spin" />Predicting…</> : <>Predict match<ArrowRight className="h-4 w-4" /></>}</button></div>

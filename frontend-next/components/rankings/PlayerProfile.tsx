@@ -68,12 +68,12 @@ export default function PlayerProfile({ data, initialPosition, initialTeam, onCo
 
   return (
     <article className="space-y-5">
-      <header className="profile-banner flex flex-wrap items-center gap-6 rounded-3xl border border-border bg-card p-6">
+      <header className="profile-banner flex flex-wrap items-center gap-6 rounded-2xl border border-border bg-card p-6">
         <PlayerPortrait key={data.player_id + record.team} name={data.player_name} team={record.team} />
         <div className="min-w-0 flex-1 basis-48">
-          <p className="mb-2 text-sm text-muted-foreground">{record.team} · {data.season}</p>
+          <p className="mb-1.5 text-sm text-muted-foreground">{record.team}, {data.season}</p>
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{data.player_name}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{positions[record.position]} · {record.competitions.split(",").map(s => s.trim().replaceAll("_", " ")).join(" · ")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{positions[record.position]} — {record.competitions.split(",").map(s => s.trim().replaceAll("_", " ")).join(", ")}</p>
         </div>
         <div className="min-w-32">
           <p className="text-sm text-muted-foreground">Calculated score</p>
@@ -86,7 +86,7 @@ export default function PlayerProfile({ data, initialPosition, initialTeam, onCo
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {data.records.map((r, i) => <button key={r.position + r.ranking_id} type="button" aria-pressed={i === index}
             onClick={() => setIndex(i)} className="rounded-lg border border-border p-3 text-left text-sm aria-pressed:border-primary aria-pressed:bg-accent">
-            <span className="flex justify-between gap-4"><span>{r.position} · {r.team}</span><strong>{statValue(r.calculated_score)}</strong></span>
+            <span className="flex justify-between gap-4"><span>{r.position}, {r.team}</span><strong>{statValue(r.calculated_score)}</strong></span>
             <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded bg-muted">
               <span className="block h-full rounded bg-primary" style={{ width: `${(r.calculated_score ?? 0) / 10}%` }} />
             </span>
@@ -94,7 +94,7 @@ export default function PlayerProfile({ data, initialPosition, initialTeam, onCo
         </div>
       </section>}
       <section>
-        <h3 className="mb-3 text-xl font-semibold">Season stats <span className="text-sm text-muted-foreground">· {record.position}</span></h3>
+        <h3 className="mb-3 text-xl font-semibold">Season stats <span className="text-sm font-normal text-muted-foreground">({record.position})</span></h3>
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2">
           {Object.entries(overview).filter(([key]) => typeof record[key] === "number" && record[key] !== 0).map(([key, title]) => <div key={key} className="rounded-xl border bg-card p-4">
             <dt className="text-sm text-muted-foreground">{title}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{statValue(record[key])}</dd>

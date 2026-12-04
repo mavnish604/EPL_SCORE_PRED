@@ -106,8 +106,8 @@ export default function AuthModal() {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/70 bg-muted/30 px-6 py-5">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-              Match Matrix Account
+            <p className="text-xs font-semibold text-primary">
+              lapausa account
             </p>
             <h2 id="auth-modal-title" className="mt-1 text-lg font-bold tracking-tight">
               {isSignUp ? "Create your account" : "Welcome back"}

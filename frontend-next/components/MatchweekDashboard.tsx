@@ -12,7 +12,7 @@ import { getUclFixtureLeague } from "@/lib/uclFixtureLeagues";
 import type { League, PredictionResult } from "@/types/prediction";
 import type { Standing } from "@/types/standings";
 
-type View = "fixtures" | "current" | "predicted" | "whatif";
+type View = "fixtures" | "current" | "predicted";
 type Resource<T> = {
   data: T | null;
   error: string | null;
@@ -318,7 +318,7 @@ function FixtureCard({
             </button>
           </div>
         )}
-        <div aria-hidden="true" className="h-0.5 bg-gradient-to-r from-primary/60 via-primary/10 to-transparent" />
+        <div aria-hidden="true" className="h-0.5 bg-primary/50" />
       </div>
     </article>
   );
@@ -330,14 +330,12 @@ function WhatIfTablePopup({
   simulationsCount,
   onReset,
   onClose,
-  onFullView,
 }: {
   standings: Standing[];
   currentRanks: Map<string, number>;
   simulationsCount: number;
   onReset: () => void;
   onClose: () => void;
-  onFullView: () => void;
 }) {
   const moversCount = standings.filter(
     (row) => currentRanks.has(row.team) && currentRanks.get(row.team)! !== row.rank
@@ -457,14 +455,7 @@ function WhatIfTablePopup({
 
       {/* Footer */}
       <div className="flex items-center justify-between border-t border-border/70 bg-muted/20 px-3 py-2 text-[11px]">
-        <span className="text-[10px] text-muted-foreground">Pick outcomes to simulate</span>
-        <button
-          type="button"
-          onClick={onFullView}
-          className="inline-flex items-center gap-1 font-semibold text-primary hover:text-primary/80 transition-colors"
-        >
-          Full table view <ArrowRight className="h-3 w-3" />
-        </button>
+        <span className="text-[10px] text-muted-foreground">Pick outcomes on fixtures to update</span>
       </div>
     </aside>
   );
@@ -538,7 +529,7 @@ function LiveScoreCard({
             </button>
           </div>
         )}
-        <div aria-hidden="true" className="h-0.5 bg-gradient-to-r from-red-500/70 via-red-500/20 to-transparent" />
+        <div aria-hidden="true" className="h-0.5 bg-destructive/60" />
       </div>
     </article>
   );
@@ -624,12 +615,12 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
     return simulateStandings(current.data, simulatedList);
   }, [current.data, fixtures.data, simulations]);
 
-  const resource = view === "fixtures" ? fixtures : view === "current" ? current : view === "predicted" ? predicted : { data: whatIfStandings, error: null, loading: current.loading };
+  const resource = view === "fixtures" ? fixtures : view === "current" ? current : predicted;
   const query = search.trim().toLowerCase();
 
   const activeStandings = useMemo(() => {
-    return view === "whatif" ? whatIfStandings : view === "predicted" ? predicted.data : current.data;
-  }, [view, whatIfStandings, predicted.data, current.data]);
+    return view === "predicted" ? predicted.data : current.data;
+  }, [view, predicted.data, current.data]);
 
   const rows = useMemo(() => {
     return (activeStandings ?? []).filter((row) => row.team.toLowerCase().includes(query));
@@ -711,7 +702,6 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
             ["fixtures", "Fixtures"],
             ["current", "Current standings"],
             ["predicted", "Predicted standings"],
-            ["whatif", `What-If Simulator ${simulations.size > 0 ? `(${simulations.size})` : ""}`],
           ] as const).map(([key, label]) => (
             <button
               type="button"
@@ -868,7 +858,6 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
               simulationsCount={simulations.size}
               onReset={() => setSimulations(new Map())}
               onClose={() => setShowPopup(false)}
-              onFullView={() => setView("whatif")}
             />
           )}
 
@@ -885,82 +874,6 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
             </button>
           )}
         </>
-      ) : view === "whatif" ? (
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card/60 px-5 py-4">
-            <div>
-              <p className="font-semibold text-sm">Interactive What-If Simulation</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Toggle outcomes (Home Win, Draw, Away Win) on the fixtures to immediately see how the table shifts.
-              </p>
-            </div>
-            {simulations.size > 0 && (
-              <button
-                type="button"
-                onClick={() => setSimulations(new Map())}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
-              >
-                <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" /> Reset ({simulations.size})
-              </button>
-            )}
-          </div>
-
-          <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-            <table className="w-full min-w-[720px] text-sm tabular-nums">
-              <caption className="sr-only">Simulated {competitions[league].name} standings</caption>
-              <thead>
-                <tr className="border-b border-border bg-muted/50 text-[10px] uppercase tracking-wider text-muted-foreground">
-                  <th scope="col" className="px-4 py-4 text-center">#</th>
-                  <th scope="col" className="sticky left-0 z-10 bg-card px-4 py-4 text-left">Club</th>
-                  <th scope="col" className="px-3 py-4 text-center">Shift</th>
-                  {columns.map(([key, label, full]) => (
-                    <th scope="col" key={key} className="px-3 py-4 text-center">
-                      <abbr title={full} className="no-underline">{label}</abbr>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => {
-                  const previous = currentRanks.get(row.team);
-                  const change = previous == null ? null : previous - row.rank;
-                  const clinch = clinchMap.get(row.team);
-                  return (
-                    <tr key={row.team} className="group border-b border-border/50 last:border-0 hover:bg-muted/30">
-                      <td className="px-4 py-3.5 text-center text-xs text-muted-foreground">
-                        {String(row.rank).padStart(2, "0")}
-                      </td>
-                      <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-3.5 text-left group-hover:bg-muted">
-                        <span className="flex items-center gap-3 whitespace-nowrap text-xs font-semibold">
-                          <TeamCrest team={row.team} className="h-6 w-6" />
-                          {row.team}
-                          {clinch && (
-                            <span className={`rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${clinch.badgeClass}`}>
-                              {clinch.label}
-                            </span>
-                          )}
-                        </span>
-                      </th>
-                      <td className="px-3 text-center">
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-bold ${
-                          change && change > 0 ? "text-emerald-700 dark:text-emerald-400" : change && change < 0 ? "text-red-600 dark:text-red-400" : "text-muted-foreground"
-                        }`}>
-                          {change == null ? "–" : change > 0 ? <ArrowUp aria-label="Up" className="h-3 w-3" /> : change < 0 ? <ArrowDown aria-label="Down" className="h-3 w-3" /> : <Minus aria-label="Unchanged" className="h-3 w-3" />}
-                          {change != null && change !== 0 && Math.abs(change)}
-                        </span>
-                      </td>
-                      {columns.map(([key]) => (
-                        <td key={key} className={`px-3 py-3.5 text-center text-xs ${key === "points" ? "bg-primary/5 font-bold text-foreground" : "text-muted-foreground"}`}>
-                          {key === "goal_difference" && row[key] > 0 ? "+" : ""}{row[key]}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
       ) : (
         <div role="region" aria-label={`${view} ${competitions[league].name} standings. Scroll horizontally for all columns.`} tabIndex={0} className="overflow-x-auto rounded-2xl border border-border bg-card">
           <table className="w-full min-w-[720px] text-sm tabular-nums">
@@ -1029,9 +942,7 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
       <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
         <p className="max-w-lg text-[11px] leading-relaxed text-muted-foreground">
           {view === "fixtures"
-            ? "Fixture predictions are calculated live with Poisson goal distributions. Use What-If buttons to test custom matchweek scenarios."
-            : view === "whatif"
-            ? "Simulated standings based on your selected match outcomes. Reset anytime to return to current table."
+            ? "Fixture predictions are calculated live with Poisson goal distributions. Pick match outcomes on any fixture to open the live simulated table."
             : view === "predicted"
             ? "Latest saved projection, compared with current standings. The snapshot time is not available."
             : "Current standings from the provider with mathematical safety and clinch indicators."}
@@ -1046,8 +957,8 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
           <div className="flex items-center gap-4">
             <TeamCrest team={leader.team} className="h-11 w-11" />
             <div>
-              <p className="eyebrow mb-1">
-                {view === "whatif" && simulations.size > 0 ? "Simulated Leader" : predicted.data?.length ? "Projected leader" : "Current leader"}
+              <p className="mb-1 text-xs font-medium text-muted-foreground">
+                {simulations.size > 0 ? "Simulated leader" : predicted.data?.length ? "Projected leader" : "Current leader"}
               </p>
               <p className="text-base font-semibold">{leader.team}</p>
             </div>

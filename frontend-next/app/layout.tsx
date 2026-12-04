@@ -6,11 +6,11 @@ import { AuthProvider } from "@/components/AuthProvider";
 import AuthModal from "@/components/AuthModal";
 
 export const metadata: Metadata = {
-  title: "Match Matrix — Football with foresight",
+  title: "lapausa — Match forecasts & player intelligence",
   description:
-    "Matchweek predictions, fixtures and projected standings for the Premier League, La Liga and Champions League.",
+    "Matchweek predictions, fixtures, projected standings and player rankings for European football.",
   icons: {
-    icon: "/matchmatrix.svg",
+    icon: "/lapausa.svg",
   },
 };
 

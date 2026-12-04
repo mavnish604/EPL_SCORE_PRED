@@ -5,8 +5,8 @@ import Footer from "@/components/Footer";
 import RankingsExplorer from "@/components/rankings/RankingsExplorer";
 
 export const metadata: Metadata = {
-  title: "Player rankings and stats | Match Matrix",
-  description: "Compare football players by position and explore their season statistics.",
+  title: "Player rankings & stats | lapausa",
+  description: "Compare football players by position, inspect the European XI and explore season statistics.",
 };
 
 export default function RankingsPage() {
