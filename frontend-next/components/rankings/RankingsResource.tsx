@@ -29,7 +29,7 @@ export default function RankingsResource<T>({ path, loadingLabel, children }: {
       error => save({ error: error instanceof Error ? error : new Error("Could not load player data.") }),
     );
     return () => controller.abort();
-  }, [path, userId, key]);
+  }, [path, userId, key, user]);
 
   const result = loaded?.key === key ? loaded.result : undefined;
   if (!result) return <p className="p-6 text-sm text-muted-foreground" role="status">{loadingLabel}…</p>;

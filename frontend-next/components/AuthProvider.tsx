@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { authClient, isAuthConfigured } from "@/lib/auth";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { authClient, isAuthConfigured, cleanCallbackURL, readAuthSession } from "@/lib/auth";
 import { fetchCurrentUser } from "@/lib/api/predictor";
 
 export interface AuthUser {
@@ -17,6 +17,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   isAuthConfigured: boolean;
+  sessionUnavailable: boolean;
   backendVerified: boolean;
   backendError: string | null;
   authModalOpen: boolean;
@@ -35,12 +36,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(isAuthConfigured);
+  const revision = useRef(0);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
   const [backendVerified, setBackendVerified] = useState(false);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>("signin");
 
   const syncSession = useCallback(async (signal?: AbortSignal) => {
+    const current = ++revision.current;
+    const stale = () => signal?.aborted || current !== revision.current;
     if (!authClient) {
       setUser(null);
       setBackendVerified(false);
@@ -50,10 +55,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const { data, error } = await authClient.getSession();
-      if (signal?.aborted) return;
+      const { data, error } = await readAuthSession();
+      if (stale()) return;
 
-      if (error || !data?.user) {
+      if (error && error.status !== 401) {
+        setSessionUnavailable(true);
+        return;
+      }
+      setSessionUnavailable(false);
+      if (!data?.user || error) {
         setUser(null);
         setBackendVerified(false);
         setBackendError(null);
@@ -70,11 +80,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (token) {
         try {
           const me = await fetchCurrentUser(token, signal);
-          if (signal?.aborted) return;
+          if (stale()) return;
           backendUserId = me.user_id;
           verified = true;
         } catch (err: unknown) {
-          if (signal?.aborted) return;
+          if (stale()) return;
           meError = err instanceof Error ? err.message : "Could not verify backend session";
         }
       } else {
@@ -89,14 +99,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       setBackendVerified(verified);
       setBackendError(meError);
-    } catch {
-      if (!signal?.aborted) {
-        setUser(null);
-        setBackendVerified(false);
-        setBackendError(null);
+    } catch (err) {
+      if (!stale()) {
+        if (err && typeof err === "object" && "status" in err && err.status === 401) {
+          setSessionUnavailable(false);
+          setUser(null);
+          setBackendVerified(false);
+          setBackendError(null);
+        } else {
+          setSessionUnavailable(true);
+        }
       }
     } finally {
-      if (!signal?.aborted) {
+      if (!stale()) {
         setLoading(false);
       }
     }
@@ -142,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: typeof window !== "undefined" ? window.location.href : "/",
+      callbackURL: typeof window !== "undefined" ? cleanCallbackURL(window.location.href) : "/",
     });
     if (error) {
       throw new Error(error.message ?? "Could not sign in with Google");
@@ -169,7 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { needsVerification: false };
       }
       // Check if getSession returns an active session; otherwise email verification is required
-      const sessionCheck = await authClient.getSession();
+      const sessionCheck = await readAuthSession();
       if (sessionCheck.data?.user) {
         await syncSession();
         setAuthModalOpen(false);
@@ -186,6 +201,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await authClient.signOut();
       }
     } finally {
+      revision.current++;
+      setSessionUnavailable(false);
+      setLoading(false);
       setUser(null);
       setBackendVerified(false);
       setBackendError(null);
@@ -197,6 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       loading,
       isAuthConfigured,
+      sessionUnavailable,
       backendVerified,
       backendError,
       authModalOpen,
@@ -212,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [
       user,
       loading,
+      sessionUnavailable,
       backendVerified,
       backendError,
       authModalOpen,

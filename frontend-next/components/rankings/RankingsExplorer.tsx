@@ -4,6 +4,7 @@ import { useState } from "react";
 import PlayerPortrait from "./PlayerPortrait";
 import PlayerComparison, { comparisonLimit, type ComparedPlayer } from "./PlayerComparison";
 import Link from "next/link";
+import { verifierParam } from "@/lib/auth";
 import { useSearchParams } from "next/navigation";
 import { LockKeyhole, Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -51,7 +52,7 @@ export default function RankingsExplorer() {
 function Explorer() {
   const [selected, setSelected] = useState<ComparedPlayer[]>([]);
   const params = useSearchParams();
-  const { user, loading, isAuthConfigured, openAuthModal } = useAuth();
+  const { user, loading, sessionUnavailable, refreshSession, isAuthConfigured, openAuthModal } = useAuth();
   const rawPosition = params.get("position") ?? "ST";
   const position = Object.hasOwn(positions, rawPosition) ? rawPosition as Position : "ST";
   const season = defaultSeason;
@@ -67,6 +68,7 @@ function Explorer() {
 
   function href(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params.toString());
+    next.delete(verifierParam);
     for (const [key, value] of Object.entries(changes)) {
       if (value === null || value === "") next.delete(key);
       else next.set(key, value);
@@ -92,7 +94,12 @@ function Explorer() {
           {title}{key === "compare" && selected.length > 0 && ` (${selected.length})`}
         </Link>)}
     </nav>
-    {loading ? <p role="status">Checking your session…</p> : !user ? (
+    {loading ? <p role="status">Checking your session…</p> : !user && sessionUnavailable ? (
+      <div className="space-y-3 rounded-2xl border bg-card p-6">
+        <p role="alert">Could not check your session.</p>
+        <Button variant="outline" onClick={refreshSession}>Retry</Button>
+      </div>
+    ) : !user ? (
       <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <LockKeyhole aria-hidden="true" className="mb-4 size-6 text-primary" />
         <h2 className="text-xl font-semibold">{isAuthConfigured ? "Sign in to view player stats" : "Sign-in is unavailable"}</h2>

@@ -1,4 +1,4 @@
-import { authClient } from "@/lib/auth";
+import { readAuthSession } from "@/lib/auth";
 import { API_ORIGIN } from "./predictor";
 
 export const positions = {
@@ -76,9 +76,8 @@ export class RankingsError extends Error {
   }
 }
 
-async function getBearerToken(userId: string, signal: AbortSignal): Promise<string> {
-  if (!authClient) throw new Error("Sign-in is unavailable.");
-  const { data, error } = await authClient.getSession();
+async function getBearerToken(userId: string, signal: AbortSignal, force = false): Promise<string> {
+  const { data, error } = await readAuthSession(force);
   signal.throwIfAborted();
   if (error) throw new RankingsError(error.message || "Could not check your session.", error.status);
   if (!data?.session?.token || data.user.id !== userId) {
@@ -101,9 +100,21 @@ async function fetchWithBearer<T>(path: string, token: string, signal: AbortSign
   return response.json();
 }
 
-export async function requestRankings<T>(path: string, userId: string, signal: AbortSignal): Promise<T> {
+async function withSession<T>(userId: string, signal: AbortSignal, load: (token: string) => Promise<T>) {
   const token = await getBearerToken(userId, signal);
-  return fetchWithBearer<T>(path, token, signal);
+  try {
+    return await load(token);
+  } catch (error) {
+    if (!(error instanceof RankingsError) || error.status !== 401) throw error;
+    signal.throwIfAborted();
+    const renewed = await getBearerToken(userId, signal, true);
+    if (renewed === token) throw error;
+    return load(renewed);
+  }
+}
+
+export async function requestRankings<T>(path: string, userId: string, signal: AbortSignal): Promise<T> {
+  return withSession(userId, signal, token => fetchWithBearer<T>(path, token, signal));
 }
 
 export async function requestEuropeanXI(
@@ -112,13 +123,14 @@ export async function requestEuropeanXI(
   userId: string,
   signal: AbortSignal,
 ): Promise<Partial<Record<Position, Rankings["players"]>>> {
-  const token = await getBearerToken(userId, signal);
-  const allPositions = Object.keys(positions) as Position[];
-  const entries = await Promise.all(
-    allPositions.map(async pos => {
-      const data = await fetchWithBearer<Rankings>(xiLeaderboardPath(pos, season, topFive), token, signal);
-      return [pos, data.players] as const;
-    }),
-  );
-  return Object.fromEntries(entries);
+  return withSession(userId, signal, async token => {
+    const allPositions = Object.keys(positions) as Position[];
+    const entries = await Promise.all(
+      allPositions.map(async pos => {
+        const data = await fetchWithBearer<Rankings>(xiLeaderboardPath(pos, season, topFive), token, signal);
+        return [pos, data.players] as const;
+      }),
+    );
+    return Object.fromEntries(entries);
+  });
 }

@@ -82,7 +82,7 @@ export default function EuropeanXI({
       error => save({ error: error instanceof Error ? error : new Error("Could not load European XI.") }),
     );
     return () => controller.abort();
-  }, [season, topFive, userId, key]);
+  }, [season, topFive, userId, key, user]);
 
   const result = loaded?.key === key ? loaded.result : undefined;
   const xi = useMemo(

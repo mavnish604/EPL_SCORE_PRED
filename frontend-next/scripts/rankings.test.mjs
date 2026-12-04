@@ -18,7 +18,7 @@ const portraitCode = await compile("../app/api/player-portrait/route.ts");
 function rankingsClient(session, fetch) {
   const exports = {};
   vm.runInNewContext(rankingsCode, { exports, URLSearchParams, fetch,
-    require: id => id === "@/lib/auth" ? { authClient: { getSession: session } } : { API_ORIGIN: "https://backend.example" },
+    require: id => id === "@/lib/auth" ? { readAuthSession: session } : { API_ORIGIN: "https://backend.example" },
   });
   return exports;
 }
@@ -110,4 +110,56 @@ test("position PCA retains one point per player and excludes identifiers, consta
   assert.equal(exports.projectPosition([rows[0]]), null);
   assert.equal(exports.percentile(2, [1, 2, 2, 3]), 50);
   assert.equal(exports.measure({ minutes_played: 180, blocks: 6 }, "blocks"), 3);
+});
+
+test("OAuth callback is consumed once and a spent callback restores the session via cookie", async () => {
+  const code = await compile("../lib/auth.ts");
+  for (const behavior of ["success", "returned-400", "thrown-400", "network-error"]) {
+    const link = "https://front.example/rankings?neon_auth_session_verifier=single-use&view=xi#team";
+    const clean = "https://front.example/rankings?view=xi#team";
+    const location = { href: link };
+    const history = { replaceState(state, _, href) { assert.equal(state, null); location.href = href; } };
+    let reads = 0;
+    const session = { data: { user: { id: "user" } }, error: null };
+    const client = { getSession: async options => {
+      reads++;
+      if (reads === 1) {
+        assert.equal(location.href, link);
+        if (behavior === "returned-400") return { data: null, error: { status: 400 } };
+        if (behavior === "thrown-400") throw Object.assign(new Error("HTTP 400"), { status: 400 });
+        if (behavior === "network-error") throw new Error("offline");
+        location.href = clean; // SDK cleaned location without notifying Next.
+      } else {
+        assert.equal(location.href, clean);
+        assert.equal(options.fetchOptions.headers["X-Force-Fetch"], "true");
+      }
+      return session;
+    } };
+    const api = {};
+    vm.runInNewContext(code, {
+      exports: api, window: { location, history }, URL, process: { env: { NEXT_PUBLIC_NEON_AUTH_URL: "https://auth.example" } },
+      require: () => ({ createAuthClient: () => client, BetterAuthReactAdapter: () => ({}) }),
+    });
+    if (behavior === "network-error") {
+      await assert.rejects(api.readAuthSession(), /offline/);
+      assert.equal(location.href, link);
+    } else {
+      const results = await Promise.all([api.readAuthSession(), ...(behavior === "success" ? [] : [api.readAuthSession()])]);
+      assert.ok(results.every(result => result === session));
+      assert.equal(location.href, clean);
+      assert.equal(reads, behavior === "success" ? 1 : 2);
+    }
+  }
+});
+
+test("European XI renews a rejected bearer once using the same account's session", async () => {
+  const reads = [];
+  const api = rankingsClient(async force => {
+    reads.push(force);
+    return { data: { user: { id: "user" }, session: { token: force ? "new" : "old" } } };
+  }, async (_, init) => init.headers.Authorization === "Bearer new"
+    ? Response.json({ players: [] }) : Response.json({}, { status: 401 }));
+  const result = await api.requestEuropeanXI("2026-2027", false, "user", new AbortController().signal);
+  assert.equal(Object.keys(result).length, 9);
+  assert.deepEqual(reads, [false, true]);
 });
