@@ -3,10 +3,28 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RankingsExplorer from "@/components/rankings/RankingsExplorer";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const rankingsTitle = "Player Rankings, European XI & Stats";
+const rankingsDescription =
+  "Compare European football players across nine positions, explore the European XI, and inspect per-90 season statistics on lapausa.";
 
 export const metadata: Metadata = {
-  title: "Player rankings & stats | lapausa",
-  description: "Compare football players by position, inspect the European XI and explore season statistics.",
+  title: rankingsTitle,
+  description: rankingsDescription,
+  alternates: {
+    canonical: "/rankings",
+  },
+  openGraph: {
+    title: `${rankingsTitle} | ${SITE_NAME}`,
+    description: rankingsDescription,
+    url: `${SITE_URL}/rankings`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${rankingsTitle} | ${SITE_NAME}`,
+    description: rankingsDescription,
+  },
 };
 
 export default function RankingsPage() {
