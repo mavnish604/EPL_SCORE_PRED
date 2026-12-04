@@ -1,0 +1,26 @@
+name: Update Player Ranking Scores
+
+on:
+  schedule:
+    # Runs every 6 hours at :15 UTC (offset from :00 stats sync)
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season in YYYY-YYYY format"
+        required: false
+        default: "2026-2027"
+
+jobs:
+  update-scores:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger player score recomputation
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          UPDATE_API_KEY: ${{ secrets.UPDATE_API_KEY }}
+          SEASON: ${{ github.event.inputs.season || '2026-2027' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "${API_BASE_URL%/}/rankings/update_scores?season=${SEASON}" \
+            -H "X-Update-Key: ${UPDATE_API_KEY}"
