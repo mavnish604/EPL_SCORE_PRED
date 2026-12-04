@@ -1,0 +1,62 @@
+{
+  "recommended_model": "single shared XGBoost expected-goals regressor",
+  "model_type": "xgboost",
+  "architecture": "single_team_expected_goals_regressor",
+  "selection": "requested shared architecture with actual stadium and no home/away feature",
+  "features": [
+    "Team",
+    "Opponent",
+    "Team_GoalsScored_Last5",
+    "Team_GoalsConceded_Last5",
+    "Opponent_GoalsScored_Last5",
+    "Opponent_GoalsConceded_Last5",
+    "Venue"
+  ],
+  "training_matches": 7146,
+  "training_team_rows": 14292,
+  "training_cutoff": "2026-10-14",
+  "team_count": 480,
+  "venue_count": 382,
+  "venue_coverage": {
+    "train": {
+      "matches": 6732,
+      "known_venue_matches": 5065
+    },
+    "validation": {
+      "matches": 189,
+      "known_venue_matches": 189
+    },
+    "test": {
+      "matches": 225,
+      "known_venue_matches": 225
+    },
+    "production": {
+      "matches": 7146,
+      "known_venue_matches": 5479
+    }
+  },
+  "test_brier": 0.582352364448766,
+  "validation_brier": 0.5502553942817221,
+  "test_home_win_bias": -0.11824721675730321,
+  "feature_data_sha256": "38ca1af16911650be705579119c14eda41024d983c0f85ad6fc8f6935ac58aea",
+  "python_tested": "3.14.7",
+  "packages": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "files": {
+    "UCL_expected_goals_model.pkl": "d181fd4bb3220ffb2047df8da625f2bdeab27a80a766737c79cb60126ebb08f7",
+    "teamlist.pkl": "6f9d5565d5200427fca74235fe11d9f0f3b3f065b26ba7cb0621b71db3a17b18",
+    "venuelist.pkl": "fa33a79ea4f50dad5de8c87671b2493672c2ac75566cdad6ae95453c40fef41c",
+    "ucl_prediction.py": "4e9002c96cfff0953b2275b87ba3f196b7cdf4eccf95ac2e29d87e92ac8344bd",
+    "train_ucl.py": "5c9f194817db2ce7b28db3f0a6735a5bc2bbf32add1f092bf54d492d59d8cc42",
+    "ucl_venues.py": "1de88d6308ebdee8c60de817758be890524f174e3bae19cc075c2d9d190f367d",
+    "requirements-ucl.txt": "d1671217ec951ac85702c0e9cdd650f455d5fccb613b7a05dc16965a1292631e"
+  },
+  "deployment_performed": false,
+  "optional_model_files": "DC/hybrid experiments retain their previous artifacts; excluded from this default release."
+}

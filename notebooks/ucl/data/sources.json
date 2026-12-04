@@ -1,0 +1,15 @@
+{
+  "2025-26": {
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2025-26/cl.txt",
+    "file": "2025-26-cl.txt",
+    "coverage": "189 league-phase and knockout matches; regulation-time scores"
+  },
+  "2026-27": {
+    "url": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000/",
+    "file": "2026-27-results.csv",
+    "retrieved_as_of": "2026-10-19",
+    "last_result": "2026-10-14",
+    "coverage": "36 completed league-phase matches (matchdays 1 and 2); partial season",
+    "note": "Factual results transcribed from UEFA; openfootball 2026-27/cl.txt returned 404. Refresh snapshot or supply a newer results CSV for later matches."
+  }
+}

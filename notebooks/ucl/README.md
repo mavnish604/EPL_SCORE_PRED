@@ -1,183 +1,149 @@
-# UEFA Champions League (UCL) Match Score Prediction Models (1970–2025)
+# UEFA Champions League expected-goals prediction
 
-This directory contains the end-to-end data pipeline, feature engineering, Jupyter notebooks, trained models, inference service, and evaluation suite for predicting **UEFA Champions League (UCL)** and **European Cup** match scores (Home Goals and Away Goals).
+The default XGBoost route now uses **one shared team-goals model**, trained on
+7,146 completed matches through **14 October 2026** (data snapshot as of
+22 October 2026). Each fixture supplies two examples: one team's goals against
+the other, and the reverse. Production fitting therefore uses 14,292 team rows.
 
----
+The model receives:
 
-## 📋 Table of Contents
-1. [Overview](#overview)
-2. [Dataset (1970–2025)](#dataset-19702025)
-3. [Feature Engineering: Assigned Ratings vs. Rolling Form](#feature-engineering-assigned-ratings-vs-rolling-form)
-4. [Machine Learning Models & Grid Search](#machine-learning-models--grid-search)
-5. [Evaluation & Benchmark Comparison](#evaluation--benchmark-comparison)
-6. [Notebooks & Directory Structure](#notebooks--directory-structure)
-7. [Inference Guide & Backend Integration](#inference-guide--backend-integration)
+```text
+Team, Opponent,
+Team_GoalsScored_Last5, Team_GoalsConceded_Last5,
+Opponent_GoalsScored_Last5, Opponent_GoalsConceded_Last5,
+Venue
+```
 
----
+`Venue` is the actual stadium/location, shared by both predictions. There is no
+home/away feature, separate scoring model, or separate venue calibration factor.
+Swapping teams and their form at the same stadium swaps expected goals and win
+probabilities exactly. Stadium/team interactions can still learn location effects;
+this architecture does not guarantee zero aggregate prediction bias.
 
-## 1. Overview
+## Form, venues, and training
 
-While domestic league models (like Premier League and La Liga) have 38 matches per team each season, the **UEFA Champions League** presents unique modeling challenges:
-- **Sample Scarcity**: A team only plays between **6 and 16 matches** per UCL campaign.
-- **Intermittent Qualification**: Many top European clubs skip seasons between qualifications (or qualify for the first time in 5 years), making naive rolling windows across tournament matches discontinuous, sparse, and unreliable.
-- **Solution**: We trained historical models using **Assigned Seasonal Goal Scoring & Conceding Ratings** with Empirical Bayes shrinkage. For future match prediction (inference), users supply the team's **live 5-game rolling form** (goals scored/conceded per match), ensuring mathematical and physical alignment between training and inference without domain mismatch.
+Form uses each team's last five UCL games **across all venues**, within 365 days,
+shrunk toward the earlier tournament goal mean with prior weight 3. Same-day,
+current-match and future results never enter those form features. Missing team
+history uses that earlier mean. Training weights have an eight-year half-life.
 
----
+Stadiums are joined by exact date and normalized fixture identity. They are never
+inferred from the nominal home team. The pinned metadata covers **5,479 of 7,146**
+fixtures, including **all 189 validation and 225 test fixtures**, and 382 normalized
+stadium names. Missing stadiums use a learned missing category; unseen stadiums
+activate no stadium category. See [venue provenance](data/venues/sources.json).
 
-## 2. Dataset (1970–2025)
+Historical stadium records come from
+[CharlieGnomo's UEFA data archive](https://github.com/CharlieGnomo/champions_uefa_data)
+(Apache 2.0; license retained in `data/venues/LICENSE-uefa-data`). Recent records
+come from [Fixture Download](https://fixturedownload.com/results/champions-league-2024).
+Only stadium metadata is imported; scores, attendance and other post-match fields
+from these sources are excluded from training inputs.
 
-The dataset encompasses **6,921 matches** across **55 seasons** from 1970–71 through 2024–25:
-- **Historical Era (1970–2015)**: 5,738 matches sourced and cleaned from European Cup & Champions League records (`jalapic/engsoccerdata`).
-- **Modern Era (2016–2025)**: 1,183 matches parsed directly from `openfootball/champions-league` (including all 189 matches of the expanded 2024–25 format).
-- **Team Name Standardization**: Normalized across eras (e.g. `FC Bayern München` -> `Bayern Munich`, `Club Atlético de Madrid` -> `Atletico Madrid`, `FC Internazionale Milano` -> `Inter`, `Real Madrid CF` -> `Real Madrid`).
+The existing audited results remain authoritative: modern 2016–25 regulation-time
+scores exclude extra time and shootouts, and delayed August 2020 dates are corrected.
+The 2025–26 snapshot contains 189 matches and 2026–27 contains 36 completed games.
+Unplayed fixtures are excluded. The original historical CSV remains unchanged.
 
-Files generated:
-- [`UCL_Matches_1970_2025.csv`](file:///media/tst_imperial/8f38eddb-5975-46f2-acba-cdfde471c05e/EPL_SCORE_PRED/notebooks/ucl/UCL_Matches_1970_2025.csv): Raw cleaned fixture data (`Date`, `Season`, `Round`, `HomeTeam`, `AwayTeam`, `FTHG`, `FTAG`, `FTR`).
-- [`UCL_df.csv`](file:///media/tst_imperial/8f38eddb-5975-46f2-acba-cdfde471c05e/EPL_SCORE_PRED/notebooks/ucl/UCL_df.csv): Final feature matrix with engineered rating features.
+Fixtures are split before expanding team rows:
 
----
+- Training: 6,732 matches through 2023–24.
+- Calibration: 189 matches in 2024–25.
+- Test: 225 matches in 2025–26 and the available 2026–27 results.
+- Production: refit on all 7,146 completed matches after evaluation.
 
-## 3. Feature Engineering: Assigned Ratings vs. Rolling Form
+One pooled validation goals/predicted-goals ratio (**1.142589**) calibrates both
+teams. There is no correction targeting the home-win rate. Test seasons have
+already been inspected, so these comparisons are exploratory.
 
-### The Problem with Naive Rolling Windows in UCL
-If a team plays Matchday 1 of the Champions League in September, their previous UCL match occurred 4 to 12 months prior (or several years prior). A within-tournament rolling window of 5 games either produces missing values (`NaN`) or utilizes outdated squad data.
+## Evaluation
 
-### The Assigned Season Rating Formula
-For each team $T$ in season $S$:
-- Let $N_{T,S}$ = matches played by team $T$ in season $S$.
-- Let $G^{\text{scored}}_{T,S}$ = total goals scored by $T$ in season $S$.
-- Let $G^{\text{conceded}}_{T,S}$ = total goals conceded by $T$ in season $S$.
-- Let $\mu_{\text{tourn}} \approx 1.39$ = tournament-wide average goals scored per team per match.
-- Applying Bayesian shrinkage with prior weight $m = 3.0$:
+The earlier pair's evaluation is retained in
+[output/legacy_pair_training_report.json](output/legacy_pair_training_report.json).
+Both evaluations use the same corrected results and chronological fixture split;
+the shared model additionally receives stadium metadata.
 
-$$\text{Assigned\_Scoring\_Rating}(T, S) = \frac{G^{\text{scored}}_{T,S} + m \cdot \mu_{\text{tourn}}}{N_{T,S} + m}$$
+| Metric | Shared model with stadium | Earlier home/away pair |
+|---|---:|---:|
+| Validation outcome Brier, lower is better | 0.5503 | 0.5487 |
+| Test outcome Brier, lower is better | 0.5824 | 0.5718 |
+| Test home-goal MAE | 1.2261 | 1.2237 |
+| Test away-goal MAE | 1.1005 | 1.0564 |
+| Mean test home-win probability | 39.29% | 51.23% |
+| Observed test home-win frequency | 51.11% | 51.11% |
+| Test home-win bias | −11.82 pp | +0.12 pp |
 
-$$\text{Assigned\_Conceding\_Rating}(T, S) = \frac{G^{\text{conceded}}_{T,S} + m \cdot \mu_{\text{tourn}}}{N_{T,S} + m}$$
+The shared architecture implements the requested position symmetry, but **does
+not improve measured accuracy** in this experiment. Removing the home/away input
+also removes information about real home advantage. Stadium labels alone have
+not recovered that effect adequately. No score caps or home penalties are applied.
+[training_report.json](training_report.json) records calibration, metrics, source
+hashes, venue coverage and the production fitting cutoff.
 
-### Why This Enables Seamless Inference
-- In the training set, these features are stored as:
-  - `Home_GoalsScored_Last5`
-  - `Home_GoalsConceded_Last5`
-  - `Away_GoalsScored_Last5`
-  - `Away_GoalsConceded_Last5`
-- At inference time (future prediction), the user provides the team's **recent 5-game rolling form** (goals scored per game, goals conceded per game).
-- **Both metrics represent expected goals per match** (typical values between 0.50 and 3.50 goals/game).
-- Therefore, the model trained on seasonal ratings accepts live rolling form inputs directly with 100% schema and scale compatibility.
+## Inference
 
----
-
-## 4. Machine Learning Models & Grid Search
-
-### Pipeline Architecture
 ```python
-preprocessor = ColumnTransformer(
-    transformers=[
-        ('cat', OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1), ['HomeTeam', 'AwayTeam']),
-        ('num', SimpleImputer(strategy='mean'), [
-            'Home_GoalsScored_Last5', 'Home_GoalsConceded_Last5',
-            'Away_GoalsScored_Last5', 'Away_GoalsConceded_Last5'
-        ])
-    ]
-)
+from ucl_prediction import predict_ucl_match
 
-model = xgb.XGBRegressor(
-    objective='count:poisson',
-    random_state=42
-)
-```
-
-### Hyperparameter Search Space
-Grid / Randomized Search across 3-fold cross validation with `scoring='neg_mean_absolute_error'`:
-- `n_estimators`: `[100, 200, 300, 500]`
-- `max_depth`: `[3, 4, 5, 6]`
-- `learning_rate`: `[0.01, 0.03, 0.05, 0.1]`
-- `subsample`: `[0.7, 0.8, 0.9, 1.0]`
-- `colsample_bytree`: `[0.7, 0.8, 0.9, 1.0]`
-
-### Best Hyperparameters Found
-- **Home Model**: `n_estimators=300`, `max_depth=5`, `learning_rate=0.03`, `subsample=0.9`, `colsample_bytree=0.9`
-- **Away Model**: `n_estimators=300`, `max_depth=5`, `learning_rate=0.05`, `subsample=0.8`, `colsample_bytree=0.8`
-
----
-
-## 5. Evaluation & Benchmark Comparison
-
-Split: 70% Train (4,844 matches), 15% Validation (1,038 matches), 15% Test (1,039 matches - recent era).
-
-### Test Set Performance
-| Model | Home Goals MAE | Home Goals RMSE | Away Goals MAE | Away Goals RMSE |
-|---|---|---|---|---|
-| **Poisson GLM (Baseline)** | 1.0215 | 1.3412 | 0.9781 | 1.2590 |
-| **Random Forest Regressor** | 0.9869 | 1.2721 | 0.8668 | 1.1512 |
-| **XGBoost (Baseline)** | 1.0928 | 1.4264 | 1.0231 | 1.4011 |
-| **XGBoost (Optimized via Grid Search)** | **0.9813** | **1.2545** | **0.8720** | **1.1434** |
-
-> **Key Takeaway**: The optimized Poisson XGBoost model achieved the lowest overall RMSE and error on Home Goals (off by less than 1.0 goal on average), confirming its superiority for discrete goal count modeling.
-
----
-
-## 6. Notebooks & Directory Structure
-
-```
-ucl/
-├── UCL_DATA_EDA_FEATURE_ENGG.ipynb   # Complete data acquisition, EDA charts, Poisson check & feature engineering
-├── UCL_xgb_model.ipynb               # Pipeline setup, training, grid search, benchmarking & inference demo
-├── UCL_Matches_1970_2025.csv         # Cleaned match records (6,921 matches, 1970-2025)
-├── UCL_df.csv                        # Processed feature matrix for modeling
-├── UCL_model_home_goals.pkl          # Baseline Home Goals XGBoost model
-├── UCL_model_away_goals.pkl          # Baseline Away Goals XGBoost model
-├── UCL_optimized_model_home.pkl      # Optimized Home Goals model
-├── UCL_optimized_model_away.pkl      # Optimized Away Goals model
-├── teamlist.pkl                      # Complete serialized list of 481 UCL teams (for frontend/API dropdowns)
-├── ucl_prediction.py                 # Standalone prediction service (Poisson matrix & probability calculator)
-├── test_ucl_inference.py             # Inference test script validating iconic UCL matchups
-└── README.md                         # This documentation
-```
-
----
-
-## 7. Inference Guide & Backend Integration
-
-### Python Usage
-```python
-from ucl.ucl_prediction import predict_ucl_match
-
-# Predict Real Madrid (Home) vs Manchester City (Away)
 result = predict_ucl_match(
-    home_team="Real Madrid",
-    away_team="Manchester City",
-    h_scored=2.40,      # Real Madrid recent 5-game scoring form
-    h_conceded=1.00,    # Real Madrid recent 5-game conceding form
-    a_scored=2.20,      # Man City recent 5-game scoring form
-    a_conceded=0.80     # Man City recent 5-game conceding form
+    home_team="Real Madrid", away_team="Manchester City",
+    h_scored=2.4, h_conceded=1.0, a_scored=2.2, a_conceded=0.8,
+    venue="Estadio Santiago Bernabéu",
 )
-
-print(result)
 ```
 
-### Sample Output Payload
-```json
-{
-  "competition": "UEFA Champions League",
-  "home_team": "Real Madrid",
-  "away_team": "Manchester City",
-  "xg_home": 1.97,
-  "xg_away": 0.94,
-  "predicted_score": "2-1",
-  "home_win_prob": 61.5,
-  "draw_prob": 21.2,
-  "away_win_prob": 17.2,
-  "poisson_matrix": [ ... ]
-}
+Existing home/away parameter names and response keys remain compatible; they
+identify the two fixture positions. Both teams use the same saved regressor.
+`venue` is optional. Pass actual match stadium metadata, including at neutral
+venues; do not substitute the nominal host's current ground. `venuelist.pkl`
+contains the supported normalized names. `venue_known` reports recognition.
+The `neutral` flag does not alter shared-model predictions.
+
+Form inputs must be **goals per match over the last five games across all venues**,
+not five-game totals or home-only/away-only form. Missing or invalid form retains
+the existing empirical fallback and is identified by `form_used.is_fallback`.
+Domestic form differs from the UCL-form training distribution. Optional domestic
+league multipliers remain existing, unvalidated input heuristics applied equally
+to either position; omitted league keys leave scoring form unchanged.
+
+The model predicts goal counts from final scores; these are expected match goals,
+not a shot-based xG model. A normalized 10×10 Poisson grid supplies outcome
+probabilities. Displayed scores round expected goals and need not be the modal
+score. Probabilities can differ from 100% by display rounding.
+
+## Reproduce and release
+
+```bash
+python -m pip install -r requirements-ucl.txt
+python build_ucl_venues.py
+python generate_ucl_notebooks.py --execute
+python -m unittest -v test_ucl_training.py test_ucl_inference.py test_dixon_coles.py
+python package_ucl_release.py
 ```
 
-### Fast API Integration Endpoint
-To serve UCL predictions in the existing backend, import `predict_ucl_match` and expose:
-```python
-@router.post("/api/ucl/predict")
-async def predict_ucl(request: PredictRequest):
-    return predict_ucl_match(
-        home_team=request.home_team,
-        away_team=request.away_team
-    )
-```
+The venue builder uses pinned files in `data/venues/` and records their URLs and
+hashes. `train_ucl.py --as-of YYYY-MM-DD` trains the same shared pipeline.
+`--refresh` updates the two latest result snapshots from OpenFootball; it does
+not refresh stadium metadata. Optional `--results-csv` supplies completed results
+in the existing raw schema plus optional `Venue`. Explicit venues override the
+sidecar. Newly added fixtures without venue records remain unknown.
+
+[UCL_xgb_model.ipynb](UCL_xgb_model.ipynb) is executed and demonstrates training,
+inference, and the team-swap check. `teamlist.pkl` contains 480 canonical teams
+recognized in both Team and Opponent encoder columns of the shared production fit.
+
+Ship `UCL_expected_goals_model.pkl`, the team/venue lists, and the runtime modules
+listed in [DEPLOYMENT.md](DEPLOYMENT.md). The service never falls back to the old
+home/away artifacts. `ucl_deployment/` contains the updated local release bundle;
+`release_manifest.json` records its hashes. **No live deployment was performed.**
+The deployed wrapper still needs to supply overall form and the actual stadium.
+
+<!-- DIXON_COLES_REPORT_START -->
+## Earlier Dixon–Coles/classifier experiment
+
+[DIXON_COLES.md](DIXON_COLES.md) and its notebook retain the earlier experiment
+against the venue-specific regression pair. Those comparisons do not evaluate
+the new shared model. The optional `model_type="dixon_coles"` and `"hybrid"`
+routes retain their existing behavior; stadium input is supported by the shared
+XGBoost route only.
+<!-- DIXON_COLES_REPORT_END -->

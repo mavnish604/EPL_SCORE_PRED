@@ -1,0 +1,431 @@
+{
+  "as_of": "2026-10-19",
+  "feature_method": "prior_matches_only_last5_365_days_shrinkage_3",
+  "recency_half_life_years": 8,
+  "split": {
+    "train": "through 2023-24",
+    "calibration": "2024-25",
+    "test": "2025-26 and completed 2026-27 matches"
+  },
+  "production_refit": "all completed matches after evaluation; test seasons have already been inspected",
+  "coverage": {
+    "1970-71": 63,
+    "1971-72": 63,
+    "1972-73": 57,
+    "1973-74": 60,
+    "1974-75": 55,
+    "1975-76": 61,
+    "1976-77": 61,
+    "1977-78": 59,
+    "1978-79": 63,
+    "1979-80": 63,
+    "1980-81": 63,
+    "1981-82": 63,
+    "1982-83": 59,
+    "1983-84": 59,
+    "1984-85": 61,
+    "1985-86": 59,
+    "1986-87": 57,
+    "1987-88": 61,
+    "1988-89": 59,
+    "1989-90": 61,
+    "1990-91": 59,
+    "1991-92": 73,
+    "1992-93": 82,
+    "1993-94": 95,
+    "1994-95": 77,
+    "1995-96": 77,
+    "1996-97": 77,
+    "1997-98": 147,
+    "1998-99": 149,
+    "1999-00": 235,
+    "2000-01": 237,
+    "2001-02": 237,
+    "2002-03": 237,
+    "2003-04": 205,
+    "2004-05": 205,
+    "2005-06": 209,
+    "2006-07": 207,
+    "2007-08": 213,
+    "2008-09": 213,
+    "2009-10": 213,
+    "2010-11": 213,
+    "2011-12": 213,
+    "2012-13": 213,
+    "2013-14": 213,
+    "2014-15": 215,
+    "2015-16": 217,
+    "2016-17": 125,
+    "2017-18": 125,
+    "2018-19": 125,
+    "2019-20": 119,
+    "2020-21": 125,
+    "2021-22": 125,
+    "2022-23": 125,
+    "2023-24": 125,
+    "2024-25": 189,
+    "2025-26": 189,
+    "2026-27": 36
+  },
+  "last_match": "2026-10-14",
+  "models": {
+    "baseline": {
+      "scales": {
+        "home": 1.6916151642798627,
+        "away": 1.6978957496092966
+      },
+      "calibration_selection": {
+        "method": "home_win_rate_and_total_goals",
+        "criterion": "minimum absolute validation home-win bias without worsening validation Brier",
+        "validation_brier_candidates": {
+          "uncalibrated": 0.6344303643941523,
+          "goal_means": 0.6080419182361781,
+          "home_win_rate_and_total_goals": 0.6116902475003936
+        },
+        "validation_home_win_bias_candidates": {
+          "uncalibrated": -0.07131402202529642,
+          "goal_means": -0.046709565917178356,
+          "home_win_rate_and_total_goals": -4.863228747398901e-09
+        }
+      },
+      "validation_before_calibration": {
+        "matches": 189,
+        "home_mae": 1.355583667755127,
+        "away_mae": 1.1327056884765625,
+        "home_goal_bias": -0.6677620133197812,
+        "away_goal_bias": -0.6718597869196582,
+        "predicted_home_win_rate": 0.4419134912022168,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -0.07131402202529642,
+        "outcome_brier": 0.6344303643941523,
+        "poisson_deviance": 2.314178943634033
+      },
+      "validation_after_calibration": {
+        "matches": 189,
+        "home_mae": 1.4769442081451416,
+        "away_mae": 1.1324741840362549,
+        "home_goal_bias": 0.15483174737168368,
+        "away_goal_bias": -0.1550655320444435,
+        "predicted_home_win_rate": 0.5132827947749355,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": 5.5281547422384524e-05,
+        "outcome_brier": 0.6116697988411302,
+        "poisson_deviance": 1.9294291734695435
+      },
+      "test_before_calibration": {
+        "matches": 225,
+        "home_mae": 1.473541021347046,
+        "away_mae": 1.1908265352249146,
+        "home_goal_bias": -0.714667707350519,
+        "away_goal_bias": -0.5883584818409549,
+        "predicted_home_win_rate": 0.4477510896474405,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": -0.0633600214636706,
+        "outcome_brier": 0.6479100580448638,
+        "poisson_deviance": 2.3188936710357666
+      },
+      "test_after_calibration": {
+        "matches": 225,
+        "home_mae": 1.5578604936599731,
+        "away_mae": 1.2315855026245117,
+        "home_goal_bias": 0.21117365890079073,
+        "away_goal_bias": 0.04321963257259793,
+        "predicted_home_win_rate": 0.5117226040562228,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": 0.0006114929451116859,
+        "outcome_brier": 0.6475698486406706,
+        "poisson_deviance": 2.006353974342346
+      }
+    },
+    "optimized": {
+      "scales": {
+        "home": 1.2244674279476437,
+        "away": 1.1075503230100323
+      },
+      "calibration_selection": {
+        "method": "home_win_rate_and_total_goals",
+        "criterion": "minimum absolute validation home-win bias without worsening validation Brier",
+        "validation_brier_candidates": {
+          "uncalibrated": 0.5519866434501494,
+          "goal_means": 0.5454086403303261,
+          "home_win_rate_and_total_goals": 0.5486952976261221
+        },
+        "validation_home_win_bias_candidates": {
+          "uncalibrated": -0.049532683550857166,
+          "goal_means": -0.030757583116440952,
+          "home_win_rate_and_total_goals": -1.692807305266075e-09
+        }
+      },
+      "validation_before_calibration": {
+        "matches": 189,
+        "home_mae": 1.2101657390594482,
+        "away_mae": 1.0074760913848877,
+        "home_goal_bias": -0.2759922225639303,
+        "away_goal_bias": -0.20844269776470448,
+        "predicted_home_win_rate": 0.4636948296766561,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -0.049532683550857166,
+        "outcome_brier": 0.5519866434501494,
+        "poisson_deviance": 1.4200127124786377
+      },
+      "validation_after_calibration": {
+        "matches": 189,
+        "home_mae": 1.224516749382019,
+        "away_mae": 1.015133023262024,
+        "home_goal_bias": 0.07892455152733616,
+        "away_goal_bias": -0.07892454033175474,
+        "predicted_home_win_rate": 0.513227511534706,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -1.692807305266075e-09,
+        "outcome_brier": 0.5486952976261221,
+        "poisson_deviance": 1.3840569257736206
+      },
+      "test_before_calibration": {
+        "matches": 225,
+        "home_mae": 1.2417476177215576,
+        "away_mae": 1.0556302070617676,
+        "home_goal_bias": -0.4436644710434808,
+        "away_goal_bias": -0.2610478132300907,
+        "predicted_home_win_rate": 0.46197447144764275,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": -0.049136639663468366,
+        "outcome_brier": 0.5757003675103715,
+        "poisson_deviance": 1.4606704115867615
+      },
+      "test_after_calibration": {
+        "matches": 225,
+        "home_mae": 1.2237335443496704,
+        "away_mae": 1.0563621520996094,
+        "home_goal_bias": -0.08234629604551527,
+        "away_goal_bias": -0.1285150334570143,
+        "predicted_home_win_rate": 0.512285787250928,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": 0.0011746761398169368,
+        "outcome_brier": 0.5718091873195772,
+        "poisson_deviance": 1.3861640095710754
+      }
+    }
+  },
+  "input_sources": [
+    {
+      "file": "UCL_Matches_1970_2025.csv",
+      "sha256": "b933b9be4a2e4d915f40a5c74aa4f722709d00acc6666d18a9bbf8e70d188f05"
+    },
+    {
+      "file": "data/2016-17-cl.txt",
+      "sha256": "fe604207c9e945d2a76ed9d660b5499c4680d8b474aeeb166d585f819c029a31"
+    },
+    {
+      "file": "data/2017-18-cl.txt",
+      "sha256": "5f022938be481f3f9fa88fa7580033aab631a9dd321170d2e7b7ee558c92e468"
+    },
+    {
+      "file": "data/2018-19-cl.txt",
+      "sha256": "7ae98396b779c3e97d049e77bbd0af6dabedcecdd73fa17d27a212aadd18c727"
+    },
+    {
+      "file": "data/2019-20-cl.txt",
+      "sha256": "e0f6d8990b3110108193eecdcd698dfa48b6f324ffa7532cdc11aea19f7ee419"
+    },
+    {
+      "file": "data/2020-21-cl.txt",
+      "sha256": "9d94e40aa2fe2e98cbe5eedcffb7b9223daaaf3acf682411f4965f92a65d666e"
+    },
+    {
+      "file": "data/2021-22-cl.txt",
+      "sha256": "36241f4479aa9efda62c62318366bbf36f84cc8719f6387c5747cb5dea7ec519"
+    },
+    {
+      "file": "data/2022-23-cl.txt",
+      "sha256": "bf9cd05939b055f12ee9b095bec1c20a0922277bef8940172218548de2e7b93a"
+    },
+    {
+      "file": "data/2023-24-cl.txt",
+      "sha256": "5872bee720b32410f28c5272fb7fe7b07aa0f66bcb31ffe157893d75c14c47c5"
+    },
+    {
+      "file": "data/2024-25-cl.txt",
+      "sha256": "c2692b22af02c5df4587b69c5f430aebf7d936845b5337aee462ce8e649eb1b5"
+    },
+    {
+      "file": "data/2025-26-cl.txt",
+      "sha256": "2b1877308587ff1004c21b8e961b9050b8754f968244e0635eb005040fd9d5cb"
+    },
+    {
+      "file": "data/2026-27-results.csv",
+      "sha256": "f361816df930831736a53110d77d93deba219de1768291cbf4d01d11ba759812"
+    }
+  ],
+  "date_corrections_applied": 11,
+  "modern_score_corrections": [
+    {
+      "Date": "2017-04-18",
+      "Season": 2016,
+      "Round_old": "Quarterfinals",
+      "HomeTeam": "Real Madrid",
+      "AwayTeam": "Bayern Munich",
+      "FTHG_old": 4,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Quarterfinals",
+      "FTHG_new": 1,
+      "FTAG_new": 2,
+      "FTR_new": "A"
+    },
+    {
+      "Date": "2019-03-06",
+      "Season": 2018,
+      "Round_old": "Round of 16",
+      "HomeTeam": "Porto",
+      "AwayTeam": "Roma",
+      "FTHG_old": 3,
+      "FTAG_old": 1,
+      "FTR_old": "H",
+      "Round_new": "Round of 16",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2020-03-11",
+      "Season": 2019,
+      "Round_old": "Round of 16",
+      "HomeTeam": "Liverpool",
+      "AwayTeam": "Atletico Madrid",
+      "FTHG_old": 2,
+      "FTAG_old": 3,
+      "FTR_old": "A",
+      "Round_new": "Round of 16",
+      "FTHG_new": 1,
+      "FTAG_new": 0,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2021-03-09",
+      "Season": 2020,
+      "Round_old": "Round of 16",
+      "HomeTeam": "Juventus",
+      "AwayTeam": "Porto",
+      "FTHG_old": 3,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Round of 16",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2022-04-12",
+      "Season": 2021,
+      "Round_old": "Quarterfinals",
+      "HomeTeam": "Real Madrid",
+      "AwayTeam": "Chelsea",
+      "FTHG_old": 2,
+      "FTAG_old": 3,
+      "FTR_old": "A",
+      "Round_new": "Quarterfinals",
+      "FTHG_new": 1,
+      "FTAG_new": 3,
+      "FTR_new": "A"
+    },
+    {
+      "Date": "2022-05-04",
+      "Season": 2021,
+      "Round_old": "Semifinals",
+      "HomeTeam": "Real Madrid",
+      "AwayTeam": "Manchester City",
+      "FTHG_old": 3,
+      "FTAG_old": 1,
+      "FTR_old": "H",
+      "Round_new": "Semifinals",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2024-03-12",
+      "Season": 2023,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Arsenal",
+      "AwayTeam": "Porto",
+      "FTHG_old": 4,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 1,
+      "FTAG_new": 0,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2024-03-13",
+      "Season": 2023,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Atletico Madrid",
+      "AwayTeam": "Inter",
+      "FTHG_old": 3,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2024-04-17",
+      "Season": 2023,
+      "Round_old": "Finals, Quarterfinals",
+      "HomeTeam": "Manchester City",
+      "AwayTeam": "Real Madrid",
+      "FTHG_old": 3,
+      "FTAG_old": 4,
+      "FTR_old": "A",
+      "Round_new": "Finals, Quarterfinals",
+      "FTHG_new": 1,
+      "FTAG_new": 1,
+      "FTR_new": "D"
+    },
+    {
+      "Date": "2025-03-11",
+      "Season": 2024,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Liverpool",
+      "AwayTeam": "Paris SG",
+      "FTHG_old": 1,
+      "FTAG_old": 4,
+      "FTR_old": "A",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 0,
+      "FTAG_new": 1,
+      "FTR_new": "A"
+    },
+    {
+      "Date": "2025-03-12",
+      "Season": 2024,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Atletico Madrid",
+      "AwayTeam": "Real Madrid",
+      "FTHG_old": 2,
+      "FTAG_old": 4,
+      "FTR_old": "A",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 1,
+      "FTAG_new": 0,
+      "FTR_new": "H"
+    }
+  ],
+  "corrections_sha256": "9680a7a633c50e7376e2eb622f4df2a2629150278f9a81634fec857525b63568",
+  "teamlist": {
+    "count": 480,
+    "source": "intersection of home/away encoder categories across all production models",
+    "excluded_training_teams": []
+  },
+  "feature_data_sha256": "90732874dcce1bb496b581bf5a289f2b07ff8d18fb5b700a3f427e1d731de5f7",
+  "versions": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  }
+}

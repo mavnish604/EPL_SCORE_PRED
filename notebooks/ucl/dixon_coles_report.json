@@ -1,0 +1,770 @@
+{
+  "as_of": "2026-10-19",
+  "last_result": "2026-10-14",
+  "date_corrections_applied": 11,
+  "modern_score_corrections": [
+    {
+      "Date": "2017-04-18",
+      "Season": 2016,
+      "Round_old": "Quarterfinals",
+      "HomeTeam": "Real Madrid",
+      "AwayTeam": "Bayern Munich",
+      "FTHG_old": 4,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Quarterfinals",
+      "FTHG_new": 1,
+      "FTAG_new": 2,
+      "FTR_new": "A"
+    },
+    {
+      "Date": "2019-03-06",
+      "Season": 2018,
+      "Round_old": "Round of 16",
+      "HomeTeam": "Porto",
+      "AwayTeam": "Roma",
+      "FTHG_old": 3,
+      "FTAG_old": 1,
+      "FTR_old": "H",
+      "Round_new": "Round of 16",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2020-03-11",
+      "Season": 2019,
+      "Round_old": "Round of 16",
+      "HomeTeam": "Liverpool",
+      "AwayTeam": "Atletico Madrid",
+      "FTHG_old": 2,
+      "FTAG_old": 3,
+      "FTR_old": "A",
+      "Round_new": "Round of 16",
+      "FTHG_new": 1,
+      "FTAG_new": 0,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2021-03-09",
+      "Season": 2020,
+      "Round_old": "Round of 16",
+      "HomeTeam": "Juventus",
+      "AwayTeam": "Porto",
+      "FTHG_old": 3,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Round of 16",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2022-04-12",
+      "Season": 2021,
+      "Round_old": "Quarterfinals",
+      "HomeTeam": "Real Madrid",
+      "AwayTeam": "Chelsea",
+      "FTHG_old": 2,
+      "FTAG_old": 3,
+      "FTR_old": "A",
+      "Round_new": "Quarterfinals",
+      "FTHG_new": 1,
+      "FTAG_new": 3,
+      "FTR_new": "A"
+    },
+    {
+      "Date": "2022-05-04",
+      "Season": 2021,
+      "Round_old": "Semifinals",
+      "HomeTeam": "Real Madrid",
+      "AwayTeam": "Manchester City",
+      "FTHG_old": 3,
+      "FTAG_old": 1,
+      "FTR_old": "H",
+      "Round_new": "Semifinals",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2024-03-12",
+      "Season": 2023,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Arsenal",
+      "AwayTeam": "Porto",
+      "FTHG_old": 4,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 1,
+      "FTAG_new": 0,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2024-03-13",
+      "Season": 2023,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Atletico Madrid",
+      "AwayTeam": "Inter",
+      "FTHG_old": 3,
+      "FTAG_old": 2,
+      "FTR_old": "H",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 2,
+      "FTAG_new": 1,
+      "FTR_new": "H"
+    },
+    {
+      "Date": "2024-04-17",
+      "Season": 2023,
+      "Round_old": "Finals, Quarterfinals",
+      "HomeTeam": "Manchester City",
+      "AwayTeam": "Real Madrid",
+      "FTHG_old": 3,
+      "FTAG_old": 4,
+      "FTR_old": "A",
+      "Round_new": "Finals, Quarterfinals",
+      "FTHG_new": 1,
+      "FTAG_new": 1,
+      "FTR_new": "D"
+    },
+    {
+      "Date": "2025-03-11",
+      "Season": 2024,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Liverpool",
+      "AwayTeam": "Paris SG",
+      "FTHG_old": 1,
+      "FTAG_old": 4,
+      "FTR_old": "A",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 0,
+      "FTAG_new": 1,
+      "FTR_new": "A"
+    },
+    {
+      "Date": "2025-03-12",
+      "Season": 2024,
+      "Round_old": "Finals, Round of 16",
+      "HomeTeam": "Atletico Madrid",
+      "AwayTeam": "Real Madrid",
+      "FTHG_old": 2,
+      "FTAG_old": 4,
+      "FTR_old": "A",
+      "Round_new": "Finals, Round of 16",
+      "FTHG_new": 1,
+      "FTAG_new": 0,
+      "FTR_new": "H"
+    }
+  ],
+  "split": {
+    "dc_classifier_train": "2016-17 through 2023-24 (994 matches)",
+    "regressor_train": "all seasons through 2023-24 (6732 matches)",
+    "validation": "2024-25 (189 matches)",
+    "test": "2025-26 and partial 2026-27 (225 matches)"
+  },
+  "selection_rule": "minimum validation multiclass Brier score; test metrics never select weights or parameters",
+  "test_status": "Exploratory comparison: these test seasons were already inspected in the earlier XGBoost work.",
+  "models": {
+    "dixon_coles": {
+      "validation": {
+        "matches": 189,
+        "outcome_brier": 0.5831450783195113,
+        "outcome_log_loss": 0.9836199594613919,
+        "outcome_accuracy": 0.5608465608465608,
+        "predicted_home_win_rate": 0.4457635414214718,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -0.0674639718060414,
+        "multiclass_ece_5_bins": 0.07759095220155073,
+        "home_mae": 1.1745943596694748,
+        "away_mae": 1.0573904593218066,
+        "home_goal_bias": -0.19991169139110448,
+        "away_goal_bias": -0.07104310173989328,
+        "score_log_loss": 3.300723504490262,
+        "exact_score_accuracy": 0.06878306878306878
+      },
+      "test": {
+        "matches": 225,
+        "outcome_brier": 0.5653254107847211,
+        "outcome_log_loss": 0.9590689202301822,
+        "outcome_accuracy": 0.5822222222222222,
+        "predicted_home_win_rate": 0.44293459971024374,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": -0.06817651140086739,
+        "multiclass_ece_5_bins": 0.05952020751076024,
+        "home_mae": 1.2478819504096568,
+        "away_mae": 1.0352844676298922,
+        "home_goal_bias": -0.4468941562026641,
+        "away_goal_bias": -0.1933741359728945,
+        "score_log_loss": 3.4117260322969902,
+        "exact_score_accuracy": 0.08444444444444445
+      },
+      "test_by_season": {
+        "2025": {
+          "matches": 189,
+          "outcome_brier": 0.5743455757119148,
+          "outcome_log_loss": 0.9720732443649985,
+          "outcome_accuracy": 0.5714285714285714,
+          "predicted_home_win_rate": 0.44323507837940007,
+          "observed_home_win_rate": 0.4973544973544973,
+          "home_win_bias": -0.05411941897509726,
+          "multiclass_ece_5_bins": 0.05172188630054656
+        },
+        "2026": {
+          "matches": 36,
+          "outcome_brier": 0.5179695449169546,
+          "outcome_log_loss": 0.8907962185223968,
+          "outcome_accuracy": 0.6388888888888888,
+          "predicted_home_win_rate": 0.4413570866971727,
+          "observed_home_win_rate": 0.5833333333333334,
+          "home_win_bias": -0.14197624663616062,
+          "multiclass_ece_5_bins": 0.11828951679738267
+        }
+      }
+    },
+    "xgb_classifier": {
+      "validation": {
+        "matches": 189,
+        "outcome_brier": 0.5709424962829459,
+        "outcome_log_loss": 0.9622166752815247,
+        "outcome_accuracy": 0.5873015873015873,
+        "predicted_home_win_rate": 0.45905646681785583,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -0.054170988500118256,
+        "multiclass_ece_5_bins": 0.05485013195656806
+      },
+      "test": {
+        "matches": 225,
+        "outcome_brier": 0.5900096579779204,
+        "outcome_log_loss": 0.9865783452987671,
+        "outcome_accuracy": 0.5022222222222222,
+        "predicted_home_win_rate": 0.44788309931755066,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": -0.0632280483841896,
+        "multiclass_ece_5_bins": 0.04872189693980746
+      },
+      "test_by_season": {
+        "2025": {
+          "matches": 189,
+          "outcome_brier": 0.605627072679637,
+          "outcome_log_loss": 1.0101656913757324,
+          "outcome_accuracy": 0.47619047619047616,
+          "predicted_home_win_rate": 0.4497050940990448,
+          "observed_home_win_rate": 0.4973544973544973,
+          "home_win_bias": -0.04764942824840546,
+          "multiclass_ece_5_bins": 0.04029578509259265
+        },
+        "2026": {
+          "matches": 36,
+          "outcome_brier": 0.5080182307939085,
+          "outcome_log_loss": 0.8627455234527588,
+          "outcome_accuracy": 0.6388888888888888,
+          "predicted_home_win_rate": 0.43831756711006165,
+          "observed_home_win_rate": 0.5833333333333334,
+          "home_win_bias": -0.14501577615737915,
+          "multiclass_ece_5_bins": 0.12493192473495449
+        }
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "matches": 189,
+        "outcome_brier": 0.5584802044274351,
+        "outcome_log_loss": 0.9434197013143207,
+        "outcome_accuracy": 0.5714285714285714,
+        "predicted_home_win_rate": 0.4524100326605122,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -0.06081748056700098,
+        "multiclass_ece_5_bins": 0.0611894186638877,
+        "home_mae": 1.1703467853952487,
+        "away_mae": 1.0377396910870351,
+        "home_goal_bias": -0.21220582561635373,
+        "away_goal_bias": -0.07458475453928906,
+        "score_log_loss": 3.260523246343191,
+        "exact_score_accuracy": 0.08994708994708994
+      },
+      "test": {
+        "matches": 225,
+        "outcome_brier": 0.559396711308268,
+        "outcome_log_loss": 0.9456931046356088,
+        "outcome_accuracy": 0.5733333333333334,
+        "predicted_home_win_rate": 0.4454088335862116,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": -0.06570227752489956,
+        "multiclass_ece_5_bins": 0.05218773043652491,
+        "home_mae": 1.2445144174332026,
+        "away_mae": 1.03391783256593,
+        "home_goal_bias": -0.4653747091208129,
+        "away_goal_bias": -0.18794988988270753,
+        "score_log_loss": 3.3983502167024167,
+        "exact_score_accuracy": 0.06222222222222222
+      },
+      "test_by_season": {
+        "2025": {
+          "matches": 189,
+          "outcome_brier": 0.5722736501219347,
+          "outcome_log_loss": 0.9650756468345406,
+          "outcome_accuracy": 0.5555555555555556,
+          "predicted_home_win_rate": 0.4464700737821671,
+          "observed_home_win_rate": 0.4973544973544973,
+          "home_win_bias": -0.05088442357233028,
+          "multiclass_ece_5_bins": 0.04022472078500413
+        },
+        "2026": {
+          "matches": 36,
+          "outcome_brier": 0.4917927825365182,
+          "outcome_log_loss": 0.8439347580912178,
+          "outcome_accuracy": 0.6666666666666666,
+          "predicted_home_win_rate": 0.43983732255744523,
+          "observed_home_win_rate": 0.5833333333333334,
+          "home_win_bias": -0.14349601077588817,
+          "multiclass_ece_5_bins": 0.12083038105777018
+        }
+      }
+    },
+    "xgb_regressor": {
+      "validation": {
+        "matches": 189,
+        "outcome_brier": 0.5486952976261221,
+        "outcome_log_loss": 0.9262784665917709,
+        "outcome_accuracy": 0.5555555555555556,
+        "predicted_home_win_rate": 0.513227511534706,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -1.692807305266075e-09,
+        "multiclass_ece_5_bins": 0.06488398490387387,
+        "home_mae": 1.2245167812342366,
+        "away_mae": 1.0151329527771662,
+        "home_goal_bias": 0.07892455152733616,
+        "away_goal_bias": -0.07892454033175474,
+        "score_log_loss": 3.2784654563714537,
+        "exact_score_accuracy": 0.06349206349206349
+      },
+      "test": {
+        "matches": 225,
+        "outcome_brier": 0.5718091873195772,
+        "outcome_log_loss": 0.9657010847663332,
+        "outcome_accuracy": 0.5511111111111111,
+        "predicted_home_win_rate": 0.512285787250928,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": 0.0011746761398169368,
+        "multiclass_ece_5_bins": 0.039413624252429294,
+        "home_mae": 1.2237336050139533,
+        "away_mae": 1.0563621258735656,
+        "home_goal_bias": -0.08234629604551527,
+        "away_goal_bias": -0.1285150334570143,
+        "score_log_loss": 3.3896913012167866,
+        "exact_score_accuracy": 0.08444444444444445
+      },
+      "test_by_season": {
+        "2025": {
+          "matches": 189,
+          "outcome_brier": 0.5835299254061184,
+          "outcome_log_loss": 0.9831373359911547,
+          "outcome_accuracy": 0.5343915343915344,
+          "predicted_home_win_rate": 0.514453256210935,
+          "observed_home_win_rate": 0.4973544973544973,
+          "home_win_bias": 0.017098758856437586,
+          "multiclass_ece_5_bins": 0.03495473511501411
+        },
+        "2026": {
+          "matches": 36,
+          "outcome_brier": 0.5102753123652365,
+          "outcome_log_loss": 0.8741607658360211,
+          "outcome_accuracy": 0.6388888888888888,
+          "predicted_home_win_rate": 0.500906575210892,
+          "observed_home_win_rate": 0.5833333333333334,
+          "home_win_bias": -0.08242675812244148,
+          "multiclass_ece_5_bins": 0.09993484017554477
+        }
+      }
+    },
+    "constant_baseline": {
+      "validation": {
+        "matches": 189,
+        "outcome_brier": 0.6055436876419107,
+        "outcome_log_loss": 1.002417141988912,
+        "outcome_accuracy": 0.5132275132275133,
+        "predicted_home_win_rate": 0.45070422535211274,
+        "observed_home_win_rate": 0.5132275132275133,
+        "home_win_bias": -0.0625232878754005,
+        "multiclass_ece_5_bins": 0.05047569366818191,
+        "home_mae": 1.2804232804232805,
+        "away_mae": 1.0264550264550265
+      },
+      "test": {
+        "matches": 225,
+        "outcome_brier": 0.6077993337252596,
+        "outcome_log_loss": 1.0084753234924742,
+        "outcome_accuracy": 0.5111111111111111,
+        "predicted_home_win_rate": 0.5132275132275134,
+        "observed_home_win_rate": 0.5111111111111111,
+        "home_win_bias": 0.0021164021164021443,
+        "multiclass_ece_5_bins": 0.01791887125220461,
+        "home_mae": 1.208888888888889,
+        "away_mae": 1.0711111111111111
+      },
+      "test_by_season": {
+        "2025": {
+          "matches": 189,
+          "outcome_brier": 0.618851655888693,
+          "outcome_log_loss": 1.0281647212201699,
+          "outcome_accuracy": 0.4973544973544973,
+          "predicted_home_win_rate": 0.5132275132275134,
+          "observed_home_win_rate": 0.4973544973544973,
+          "home_win_bias": 0.0158730158730159,
+          "multiclass_ece_5_bins": 0.028218694885361585
+        },
+        "2026": {
+          "matches": 36,
+          "outcome_brier": 0.5497746423672348,
+          "outcome_log_loss": 0.9051059854220704,
+          "outcome_accuracy": 0.5833333333333334,
+          "predicted_home_win_rate": 0.5132275132275131,
+          "observed_home_win_rate": 0.5833333333333334,
+          "home_win_bias": -0.07010582010582006,
+          "multiclass_ece_5_bins": 0.04673721340388013
+        }
+      }
+    }
+  },
+  "dc_candidates": [
+    {
+      "half_life_years": 0.5,
+      "regularization": 2.0,
+      "validation_brier": 0.6229405038526492,
+      "rho": 0.02185341437394093,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 149,
+        "objective": 2.75517681463333,
+        "gradient_max_abs": 7.543149092242354e-06,
+        "rho_parameter_at_bound": true
+      }
+    },
+    {
+      "half_life_years": 0.5,
+      "regularization": 8.0,
+      "validation_brier": 0.6049468496103472,
+      "rho": 0.034104009407743927,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 84,
+        "objective": 2.787961133562019,
+        "gradient_max_abs": 1.0354513882780636e-05,
+        "rho_parameter_at_bound": true
+      }
+    },
+    {
+      "half_life_years": 1.0,
+      "regularization": 2.0,
+      "validation_brier": 0.6033751699281913,
+      "rho": 0.025703822204527743,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 227,
+        "objective": 2.8340987202138703,
+        "gradient_max_abs": 8.13228069418504e-07,
+        "rho_parameter_at_bound": false
+      }
+    },
+    {
+      "half_life_years": 1.0,
+      "regularization": 8.0,
+      "validation_brier": 0.5934331203969021,
+      "rho": 0.02717192356834581,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 109,
+        "objective": 2.8707943927425283,
+        "gradient_max_abs": 1.082161281151906e-05,
+        "rho_parameter_at_bound": false
+      }
+    },
+    {
+      "half_life_years": 2.0,
+      "regularization": 2.0,
+      "validation_brier": 0.5930249639633672,
+      "rho": -0.019803927765796182,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 105,
+        "objective": 2.8890344655104228,
+        "gradient_max_abs": 9.375315187569276e-06,
+        "rho_parameter_at_bound": false
+      }
+    },
+    {
+      "half_life_years": 2.0,
+      "regularization": 8.0,
+      "validation_brier": 0.5872329300078521,
+      "rho": -0.017254349938041785,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 59,
+        "objective": 2.9274223461970457,
+        "gradient_max_abs": 8.876604163970076e-07,
+        "rho_parameter_at_bound": false
+      }
+    },
+    {
+      "half_life_years": 4.0,
+      "regularization": 2.0,
+      "validation_brier": 0.5864560698665354,
+      "rho": -0.04355405311340828,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 84,
+        "objective": 2.9150624957030336,
+        "gradient_max_abs": 4.669136491941828e-06,
+        "rho_parameter_at_bound": false
+      }
+    },
+    {
+      "half_life_years": 4.0,
+      "regularization": 8.0,
+      "validation_brier": 0.5831450783195113,
+      "rho": -0.041208860687659166,
+      "fit": {
+        "matches": 994,
+        "first_match": "2016-09-13",
+        "last_match": "2024-06-01",
+        "success": true,
+        "iterations": 49,
+        "objective": 2.9537481887341626,
+        "gradient_max_abs": 7.700280161868127e-07,
+        "rho_parameter_at_bound": false
+      }
+    }
+  ],
+  "classifier_candidates": [
+    {
+      "max_depth": 2,
+      "validation_brier": 0.5709424962829459
+    },
+    {
+      "max_depth": 3,
+      "validation_brier": 0.5819176444551591
+    }
+  ],
+  "blend_candidates": [
+    {
+      "dc_weight": 0.0,
+      "validation_brier": 0.5709424962829459
+    },
+    {
+      "dc_weight": 0.25,
+      "validation_brier": 0.5600704536366483
+    },
+    {
+      "dc_weight": 0.5,
+      "validation_brier": 0.5584802044274351
+    },
+    {
+      "dc_weight": 0.75,
+      "validation_brier": 0.5661717456550248
+    },
+    {
+      "dc_weight": 1.0,
+      "validation_brier": 0.5831450783195113
+    }
+  ],
+  "input_sources": [
+    {
+      "file": "UCL_Matches_1970_2025.csv",
+      "sha256": "b933b9be4a2e4d915f40a5c74aa4f722709d00acc6666d18a9bbf8e70d188f05"
+    },
+    {
+      "file": "data/2025-26-cl.txt",
+      "sha256": "2b1877308587ff1004c21b8e961b9050b8754f968244e0635eb005040fd9d5cb"
+    },
+    {
+      "file": "data/2026-27-results.csv",
+      "sha256": "f361816df930831736a53110d77d93deba219de1768291cbf4d01d11ba759812"
+    },
+    {
+      "file": "data/2016-17-cl.txt",
+      "sha256": "fe604207c9e945d2a76ed9d660b5499c4680d8b474aeeb166d585f819c029a31"
+    },
+    {
+      "file": "data/2017-18-cl.txt",
+      "sha256": "5f022938be481f3f9fa88fa7580033aab631a9dd321170d2e7b7ee558c92e468"
+    },
+    {
+      "file": "data/2018-19-cl.txt",
+      "sha256": "7ae98396b779c3e97d049e77bbd0af6dabedcecdd73fa17d27a212aadd18c727"
+    },
+    {
+      "file": "data/2019-20-cl.txt",
+      "sha256": "e0f6d8990b3110108193eecdcd698dfa48b6f324ffa7532cdc11aea19f7ee419"
+    },
+    {
+      "file": "data/2020-21-cl.txt",
+      "sha256": "9d94e40aa2fe2e98cbe5eedcffb7b9223daaaf3acf682411f4965f92a65d666e"
+    },
+    {
+      "file": "data/2021-22-cl.txt",
+      "sha256": "36241f4479aa9efda62c62318366bbf36f84cc8719f6387c5747cb5dea7ec519"
+    },
+    {
+      "file": "data/2022-23-cl.txt",
+      "sha256": "bf9cd05939b055f12ee9b095bec1c20a0922277bef8940172218548de2e7b93a"
+    },
+    {
+      "file": "data/2023-24-cl.txt",
+      "sha256": "5872bee720b32410f28c5272fb7fe7b07aa0f66bcb31ffe157893d75c14c47c5"
+    },
+    {
+      "file": "data/2024-25-cl.txt",
+      "sha256": "c2692b22af02c5df4587b69c5f430aebf7d936845b5337aee462ce8e649eb1b5"
+    }
+  ],
+  "corrections_sha256": "9680a7a633c50e7376e2eb622f4df2a2629150278f9a81634fec857525b63568",
+  "selected": {
+    "dc_half_life_years": 4.0,
+    "dc_regularization": 8.0,
+    "classifier_max_depth": 2,
+    "dc_weight": 0.5,
+    "classifier_weight": 0.5
+  },
+  "regressor_calibration": {
+    "method": "home_win_rate_and_total_goals",
+    "criterion": "minimum absolute validation home-win bias without worsening validation Brier",
+    "validation_brier_candidates": {
+      "uncalibrated": 0.5519866434501494,
+      "goal_means": 0.5454086403303261,
+      "home_win_rate_and_total_goals": 0.5486952976261221
+    },
+    "validation_home_win_bias_candidates": {
+      "uncalibrated": -0.049532683550857166,
+      "goal_means": -0.030757583116440952,
+      "home_win_rate_and_total_goals": -1.692807305266075e-09
+    }
+  },
+  "test_hybrid_minus_dc": {
+    "candidate_minus_reference": -0.005928699476453109,
+    "bootstrap_95_percent_interval": [
+      -0.027729959250207426,
+      0.016048256362780417
+    ],
+    "note": "Exploratory paired fixture bootstrap; ignores dependence between fixtures."
+  },
+  "test_hybrid_minus_xgb_regressor": {
+    "candidate_minus_reference": -0.01241247601130918,
+    "bootstrap_95_percent_interval": [
+      -0.041044881399389846,
+      0.016282040576445615
+    ],
+    "note": "Exploratory paired fixture bootstrap; ignores dependence between fixtures."
+  },
+  "validation_winner": "xgb_regressor",
+  "production_refit": {
+    "matches": 1408,
+    "first_match": "2016-09-13",
+    "last_match": "2026-10-14",
+    "dc_fit": {
+      "matches": 1408,
+      "first_match": "2016-09-13",
+      "last_match": "2026-10-14",
+      "success": true,
+      "iterations": 85,
+      "objective": 3.061704166427981,
+      "gradient_max_abs": 7.387898668701029e-06,
+      "rho_parameter_at_bound": false
+    }
+  },
+  "production_dc_parameters": {
+    "rho": 0.010258962652443677,
+    "home_advantage_log": 0.25546534633048845,
+    "home_goal_multiplier": 1.291062272197405
+  },
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "prepared_data_sha256": "3a5ae24288663b7dd31cee41c517f193357f63ddad8e17099ec305f9e448f73c",
+  "archive_matches": 7146,
+  "season_counts": {
+    "1970": 63,
+    "1971": 63,
+    "1972": 57,
+    "1973": 60,
+    "1974": 55,
+    "1975": 61,
+    "1976": 61,
+    "1977": 59,
+    "1978": 63,
+    "1979": 63,
+    "1980": 63,
+    "1981": 63,
+    "1982": 59,
+    "1983": 59,
+    "1984": 61,
+    "1985": 59,
+    "1986": 57,
+    "1987": 61,
+    "1988": 59,
+    "1989": 61,
+    "1990": 59,
+    "1991": 73,
+    "1992": 82,
+    "1993": 95,
+    "1994": 77,
+    "1995": 77,
+    "1996": 77,
+    "1997": 147,
+    "1998": 149,
+    "1999": 235,
+    "2000": 237,
+    "2001": 237,
+    "2002": 237,
+    "2003": 205,
+    "2004": 205,
+    "2005": 209,
+    "2006": 207,
+    "2007": 213,
+    "2008": 213,
+    "2009": 213,
+    "2010": 213,
+    "2011": 213,
+    "2012": 213,
+    "2013": 213,
+    "2014": 215,
+    "2015": 217,
+    "2016": 125,
+    "2017": 125,
+    "2018": 125,
+    "2019": 119,
+    "2020": 125,
+    "2021": 125,
+    "2022": 125,
+    "2023": 125,
+    "2024": 189,
+    "2025": 189,
+    "2026": 36
+  }
+}

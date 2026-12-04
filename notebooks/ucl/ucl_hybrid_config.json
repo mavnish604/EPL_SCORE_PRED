@@ -1,0 +1,20 @@
+{
+  "dc_weight": 0.5,
+  "classifier_weight": 0.5,
+  "outcome_order": [
+    "home",
+    "draw",
+    "away"
+  ],
+  "last_match": "2026-10-14",
+  "validation_winner": "xgb_regressor",
+  "classifier_features": [
+    "HomeTeam",
+    "AwayTeam",
+    "Home_GoalsScored_Last5",
+    "Home_GoalsConceded_Last5",
+    "Away_GoalsScored_Last5",
+    "Away_GoalsConceded_Last5",
+    "Neutral"
+  ]
+}
