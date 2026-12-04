@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, ChevronDown, Github, LogIn, LogOut, RefreshCw, ShieldAlert, User } from "lucide-react";
+import { CheckCircle2, ChevronDown, Coffee, Github, LogIn, LogOut, RefreshCw, ShieldAlert, User } from "lucide-react";
 import LapausaLogo from "@/components/LapausaLogo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuth } from "@/components/AuthProvider";
@@ -49,6 +49,17 @@ export default function Navbar() {
             className="hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-block">
             European XI
           </Link>
+
+          <a
+            href="https://buymeacoffee.com/mavnish604"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Buy me a coffee"
+            title="Buy me a coffee"
+            className="hidden h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground sm:flex"
+          >
+            <Coffee className="h-4 w-4" />
+          </a>
 
           <a
             href="https://github.com/mavnish604/EPL_SCORE_PRED"
