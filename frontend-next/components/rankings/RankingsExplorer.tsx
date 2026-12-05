@@ -64,6 +64,7 @@ function Explorer() {
     }
   });
   const [activeBenchmark, setActiveBenchmark] = useState<BenchmarkPlayer | null>(null);
+  const [retryingSession, setRetryingSession] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const params = useSearchParams();
 
@@ -130,16 +131,38 @@ function Explorer() {
           {title}{key === "compare" && selected.length > 0 && ` (${selected.length})`}
         </Link>)}
     </nav>
-    {loading ? <p role="status">Checking your session…</p> : !user && sessionUnavailable ? (
-      <div className="space-y-3 rounded-2xl border bg-card p-6">
-        <p role="alert">Could not check your session.</p>
-        <Button variant="outline" onClick={refreshSession}>Retry</Button>
-      </div>
-    ) : !user ? (
+    {loading ? <p role="status">Checking your session…</p> : !user ? (
       <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <LockKeyhole aria-hidden="true" className="mb-4 size-6 text-primary" />
-        <h2 className="text-xl font-semibold">{isAuthConfigured ? "Sign in to view player stats" : "Sign-in is unavailable"}</h2>
-        {isAuthConfigured && <Button className="mt-4" onClick={() => openAuthModal("signin")}>Sign in</Button>}
+        <h2 className="text-xl font-semibold">
+          {isAuthConfigured ? "Sign in to view player stats" : "Sign-in is unavailable"}
+        </h2>
+        {sessionUnavailable && (
+          <p role="alert" className="mt-2 max-w-md text-sm text-muted-foreground">
+            Could not check your existing session automatically. Sign in to continue, or retry if a network or privacy blocker interrupted the check.
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {isAuthConfigured && (
+            <Button onClick={() => openAuthModal("signin")}>Sign in</Button>
+          )}
+          {sessionUnavailable && (
+            <Button
+              variant="outline"
+              disabled={retryingSession}
+              onClick={async () => {
+                setRetryingSession(true);
+                try {
+                  await refreshSession();
+                } finally {
+                  setRetryingSession(false);
+                }
+              }}
+            >
+              {retryingSession ? "Checking…" : "Retry"}
+            </Button>
+          )}
+        </div>
       </section>
     ) : (
       <div key={user.id} className="space-y-5">
