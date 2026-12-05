@@ -10,6 +10,13 @@ export const SITE_TITLE =
 export const SITE_DESCRIPTION =
   "Matchweek predictions, expected goals (xG), Poisson scoreline probabilities, projected league tables, and nine-position player rankings for Premier League, La Liga, and UEFA Champions League.";
 
+export const OG_IMAGE = {
+  url: "/og-image.jpg",
+  width: 916,
+  height: 488,
+  alt: "lapausa — Matchday intelligence, xG forecasts & player rankings",
+};
+
 export const SITE_KEYWORDS = [
   "lapausa",
   "football match predictions",

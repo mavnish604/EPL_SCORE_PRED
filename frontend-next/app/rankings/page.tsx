@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RankingsExplorer from "@/components/rankings/RankingsExplorer";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const rankingsTitle = "Player Rankings, European XI & Stats";
 const rankingsDescription =
@@ -19,11 +19,13 @@ export const metadata: Metadata = {
     title: `${rankingsTitle} | ${SITE_NAME}`,
     description: rankingsDescription,
     url: `${SITE_URL}/rankings`,
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: `${rankingsTitle} | ${SITE_NAME}`,
     description: rankingsDescription,
+    images: [OG_IMAGE],
   },
 };
 
