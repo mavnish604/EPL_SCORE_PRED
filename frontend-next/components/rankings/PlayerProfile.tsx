@@ -39,9 +39,6 @@ function MetricChart({ title, entries, percent }: {
           </div>
         ))}
       </dl>
-      <div aria-hidden="true" className="mt-4 flex justify-between border-t border-border pt-1 text-xs text-muted-foreground">
-        <span>{statValue(low)}</span><span>{statValue(high)}{percent && "%"}</span>
-      </div>
     </figure>
   );
 }
