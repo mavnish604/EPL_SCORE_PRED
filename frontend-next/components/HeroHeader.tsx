@@ -37,12 +37,12 @@ export default function HeroHeader() {
 
       <div
         aria-hidden="true"
-        className="relative hidden min-h-[220px] overflow-hidden border-l border-border bg-[#122d1e] md:block"
+        className="relative hidden min-h-[220px] overflow-hidden border-l border-border bg-[#1a1a1a] md:block"
       >
-        <div className="absolute inset-4 rounded-sm border border-white/15">
-          <div className="absolute inset-y-0 left-1/2 border-l border-white/15" />
-          <div className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
-          <div className="absolute inset-y-1/4 right-0 w-[18%] border border-r-0 border-white/15" />
+        <div className="absolute inset-4 rounded-sm border border-[#cfa65b]/25">
+          <div className="absolute inset-y-0 left-1/2 border-l border-[#cfa65b]/25" />
+          <div className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#cfa65b]/25" />
+          <div className="absolute inset-y-1/4 right-0 w-[18%] border border-r-0 border-[#cfa65b]/25" />
         </div>
         <Image
           src="/players/footylogos/kylian-mbappe.webp"

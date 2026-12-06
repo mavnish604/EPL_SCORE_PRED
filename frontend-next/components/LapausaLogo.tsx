@@ -9,7 +9,7 @@ export default function LapausaLogo({ className = "h-8 w-auto" }: { className?: 
       >
         <path
           d="M12 22V49H22"
-          stroke="#00D26A"
+          stroke="#cfa65b"
           strokeWidth="5"
           strokeLinecap="square"
         />
@@ -27,7 +27,7 @@ export default function LapausaLogo({ className = "h-8 w-auto" }: { className?: 
         </text>
         <path
           d="M32 49H138C176 49 200 37 221 8"
-          stroke="#00D26A"
+          stroke="#cfa65b"
           strokeWidth="5"
           strokeLinecap="round"
         />

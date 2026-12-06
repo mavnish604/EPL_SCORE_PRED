@@ -21,7 +21,7 @@ import type { RadarAxis } from "./RadarScene";
 
 const RadarScene = dynamic(() => import("./RadarScene"), { ssr: false });
 export type ComparedPlayer = Player & StatRecord & { role: Position };
-const palette = ["#00d26a", "#5ca4f2", "#f09464", "#b296f5", "#edc85c"];
+const palette = ["#cfa65b", "#e8c17f", "#671e30", "#f0f0e8", "#9e475d"];
 export const comparisonLimit = palette.length;
 const summary = new Set(["avg_rating", "position_score", "goals", "assists", "minutes_played", "matches_played", "calculated_score"]);
 

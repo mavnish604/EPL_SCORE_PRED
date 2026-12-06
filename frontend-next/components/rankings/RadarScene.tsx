@@ -41,9 +41,9 @@ export default function RadarScene({ axes, colors, onUnavailable }: {
     }
     const textures: THREE.Texture[] = [];
     const labels = getComputedStyle(host).getPropertyValue("--foreground").trim();
-    for (const radius of [0.25, 0.5, 0.75, 1]) line(axes.map((_, i) => point(i, radius, 0)), "#718076", true);
+    for (const radius of [0.25, 0.5, 0.75, 1]) line(axes.map((_, i) => point(i, radius, 0)), "#8c7d65", true);
     axes.forEach((_, i) => {
-      line([point(i, 0, 0), point(i, 1, 0)], "#718076");
+      line([point(i, 0, 0), point(i, 1, 0)], "#8c7d65");
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 64;
       const ctx = canvas.getContext("2d")!;

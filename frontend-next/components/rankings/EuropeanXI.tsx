@@ -13,10 +13,10 @@ type XiResult =
   | { error: Error };
 
 function ratingTone(rating: number | null) {
-  if (rating === null) return "bg-white/15 text-white/80";
-  if (rating >= 85) return "bg-[#91edb1] text-[#082318]";
-  if (rating >= 75) return "bg-[#77baff] text-[#081b2d]";
-  return "bg-white/20 text-white";
+  if (rating === null) return "bg-[#f0f0e8]/15 text-[#f0f0e8]/80";
+  if (rating >= 85) return "bg-[#cfa65b] text-[#1a1a1a]";
+  if (rating >= 75) return "bg-[#671e30] text-[#f0f0e8]";
+  return "bg-[#f0f0e8]/20 text-[#f0f0e8]";
 }
 
 function PitchPlayer({
@@ -33,13 +33,13 @@ function PitchPlayer({
       href={playerHref(slot.player.player_id, slot.player.team)}
       className={`group flex flex-col items-center text-center focus:outline-none ${className}`}
     >
-      <div className="relative rounded-full p-0.5 ring-2 ring-white/25 transition group-hover:ring-[#00d26a] group-focus-visible:ring-[#00d26a]">
+      <div className="relative rounded-full p-0.5 ring-2 ring-[#e8c17f]/35 transition group-hover:ring-[#cfa65b] group-focus-visible:ring-[#cfa65b]">
         <PlayerPortrait compact eager name={slot.player.player_name} team={slot.player.team} />
-        <span className="absolute -bottom-1 -right-1 rounded-md bg-[#0e1113]/95 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#00d26a] ring-1 ring-white/15">
+        <span className="absolute -bottom-1 -right-1 rounded-md bg-[#1a1a1a]/95 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#e8c17f] ring-1 ring-[#cfa65b]/30">
           {slot.position}
         </span>
       </div>
-      <span className="mt-2 max-w-[6.25rem] truncate text-xs font-bold text-white group-hover:text-[#00d26a] sm:max-w-[8.5rem] sm:text-sm">
+      <span className="mt-2 max-w-[6.25rem] truncate text-xs font-bold text-[#f0f0e8] group-hover:text-[#cfa65b] sm:max-w-[8.5rem] sm:text-sm">
         {slot.player.player_name}
       </span>
       <span className="max-w-[6.25rem] truncate text-[10px] text-white/70 sm:max-w-[8.5rem] sm:text-[11px]">
@@ -127,12 +127,12 @@ export default function EuropeanXI({
         <p className="p-6 text-sm text-muted-foreground">No ranked players available for this selection.</p>
       ) : (
         <div className="p-3 sm:p-5">
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#12301f] px-3 py-6 sm:px-8 sm:py-8">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-3 rounded-xl border border-white/15">
-              <div className="absolute inset-x-[24%] top-0 h-[14%] border border-t-0 border-white/15" />
-              <div className="absolute inset-x-0 top-1/2 border-t border-white/15" />
-              <div className="absolute left-1/2 top-1/2 aspect-square h-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
-              <div className="absolute inset-x-[24%] bottom-0 h-[14%] border border-b-0 border-white/15" />
+          <div className="relative overflow-hidden rounded-2xl border border-[#cfa65b]/20 bg-[#1a1a1a] px-3 py-6 sm:px-8 sm:py-8">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-3 rounded-xl border border-[#cfa65b]/20">
+              <div className="absolute inset-x-[24%] top-0 h-[14%] border border-t-0 border-[#cfa65b]/20" />
+              <div className="absolute inset-x-0 top-1/2 border-t border-[#cfa65b]/20" />
+              <div className="absolute left-1/2 top-1/2 aspect-square h-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#cfa65b]/20" />
+              <div className="absolute inset-x-[24%] bottom-0 h-[14%] border border-b-0 border-[#cfa65b]/20" />
             </div>
 
             <div className="relative z-10 flex flex-col gap-7 sm:gap-9">

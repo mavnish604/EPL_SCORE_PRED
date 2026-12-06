@@ -1,12 +1,37 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { Suspense, useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { CheckCircle2, ChevronDown, Coffee, Github, LogIn, LogOut, RefreshCw, ShieldAlert, User } from "lucide-react";
 import LapausaLogo from "@/components/LapausaLogo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuth } from "@/components/AuthProvider";
+
+function NavLinksContent() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const onHome = pathname === "/";
+  const onEuropeanXI = pathname === "/rankings" && searchParams.get("view") === "xi";
+  const onRankings = pathname === "/rankings" && !onEuropeanXI;
+
+  return (
+    <>
+      <Link href="/" aria-current={onHome ? "page" : undefined}
+        className={`hidden rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:inline-block ${onHome ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
+        Matches
+      </Link>
+      <Link href="/rankings" aria-current={onRankings ? "page" : undefined}
+        className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${onRankings ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
+        Rankings
+      </Link>
+      <Link href="/rankings?view=xi" aria-current={onEuropeanXI ? "page" : undefined}
+        className={`hidden rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors md:inline-block ${onEuropeanXI ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
+        European XI
+      </Link>
+    </>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -37,18 +62,26 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <Link href="/" aria-current={onHome ? "page" : undefined}
-            className={`hidden rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:inline-block ${onHome ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
-            Matches
-          </Link>
-          <Link href="/rankings" aria-current={onRankings ? "page" : undefined}
-            className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${onRankings ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
-            Rankings
-          </Link>
-          <Link href="/rankings?view=xi"
-            className="hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-block">
-            European XI
-          </Link>
+          <Suspense
+            fallback={
+              <>
+                <Link href="/" aria-current={onHome ? "page" : undefined}
+                  className={`hidden rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:inline-block ${onHome ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
+                  Matches
+                </Link>
+                <Link href="/rankings" aria-current={onRankings ? "page" : undefined}
+                  className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${onRankings ? "bg-accent text-accent-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>
+                  Rankings
+                </Link>
+                <Link href="/rankings?view=xi"
+                  className="hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-block">
+                  European XI
+                </Link>
+              </>
+            }
+          >
+            <NavLinksContent />
+          </Suspense>
 
           <a
             href="https://buymeacoffee.com/mavnish604"

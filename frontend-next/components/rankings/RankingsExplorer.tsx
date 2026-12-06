@@ -6,9 +6,10 @@ import PlayerComparison, { comparisonLimit, type ComparedPlayer } from "./Player
 import Link from "next/link";
 import { verifierParam } from "@/lib/auth";
 import { useSearchParams } from "next/navigation";
-import { LockKeyhole, Search } from "lucide-react";
+import { LogIn, Search, UserPlus } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { defaultSeason, leaderboardPath, pageSize, playerPath, positions, searchPath,
   type PlayerStats, type Position, type Rankings, type SearchResults } from "@/lib/api/rankings";
 import { benchmarkPlayers, type BenchmarkPlayer } from "@/lib/benchmarkPlayers";
@@ -132,19 +133,39 @@ function Explorer() {
         </Link>)}
     </nav>
     {loading ? <p role="status">Checking your session…</p> : !user ? (
-      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-        <LockKeyhole aria-hidden="true" className="mb-4 size-6 text-primary" />
-        <h2 className="text-xl font-semibold">
-          {isAuthConfigured ? "Sign in to view player stats" : "Sign-in is unavailable"}
-        </h2>
+      <Card className="mx-auto max-w-lg rounded-2xl border-border bg-card shadow-md">
+        <CardHeader>
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+            <LogIn aria-hidden="true" className="size-5" />
+          </div>
+          <CardTitle className="text-2xl tracking-tight">
+            {isAuthConfigured ? "Sign in to continue" : "Sign-in is unavailable"}
+          </CardTitle>
+          <CardDescription>
+            {isAuthConfigured
+              ? "Sign in to explore nine-position player rankings, the European XI, detailed season stats, and head-to-head player comparisons."
+              : "Authentication is not configured for this environment."}
+          </CardDescription>
+        </CardHeader>
         {sessionUnavailable && (
-          <p role="alert" className="mt-2 max-w-md text-sm text-muted-foreground">
-            Could not check your existing session automatically. Sign in to continue, or retry if a network or privacy blocker interrupted the check.
-          </p>
+          <CardContent>
+            <p role="alert" className="rounded-lg border border-border bg-muted/50 p-3 text-sm text-muted-foreground">
+              Could not check your existing session automatically. Sign in to continue, or retry if a network or privacy blocker interrupted the check.
+            </p>
+          </CardContent>
         )}
-        <div className="mt-4 flex flex-wrap gap-2.5">
+        <CardFooter className="flex flex-wrap gap-2.5">
           {isAuthConfigured && (
-            <Button onClick={() => openAuthModal("signin")}>Sign in</Button>
+            <>
+              <Button onClick={() => openAuthModal("signin")}>
+                <LogIn aria-hidden="true" className="size-4" />
+                Sign in
+              </Button>
+              <Button variant="outline" onClick={() => openAuthModal("signup")}>
+                <UserPlus aria-hidden="true" className="size-4" />
+                Create account
+              </Button>
+            </>
           )}
           {sessionUnavailable && (
             <Button
@@ -162,8 +183,8 @@ function Explorer() {
               {retryingSession ? "Checking…" : "Retry"}
             </Button>
           )}
-        </div>
-      </section>
+        </CardFooter>
+      </Card>
     ) : (
       <div key={user.id} className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4 border-y border-border py-4">
@@ -348,12 +369,12 @@ function Explorer() {
         )}
         {(view === "rankings" || view === "compare") &&
           <PositionMap position={position} season={season} topFive={topFive} playerHref={playerHref} />}
+        <details className="mt-8 rounded-2xl border border-border bg-muted/40 p-5 text-sm leading-relaxed text-muted-foreground">
+          <summary className="cursor-pointer font-semibold text-foreground">Scoring method</summary>
+          <p>Outfield scores give 50% weight to position-specific elite benchmarks, 40% to performance against season peers in the same position, and 10% to goals plus assists per 90 minutes compared with those peers. Goalkeepers use 55% benchmarks and 45% peer performance.</p>
+          <p className="mt-2">Available components share the weight when data is missing. Below 450 minutes, the model reduces scores above 300 to account for smaller samples. It then adjusts for competition strength and Champions League participation and rounds the final score to a whole number from 0 to 1000.</p>
+        </details>
       </div>
     )}
-    <details className="mt-8 rounded-2xl border border-border bg-muted/40 p-5 text-sm leading-relaxed text-muted-foreground">
-      <summary className="cursor-pointer font-semibold text-foreground">Scoring method</summary>
-      <p>Outfield scores give 50% weight to position-specific elite benchmarks, 40% to performance against season peers in the same position, and 10% to goals plus assists per 90 minutes compared with those peers. Goalkeepers use 55% benchmarks and 45% peer performance.</p>
-      <p className="mt-2">Available components share the weight when data is missing. Below 450 minutes, the model reduces scores above 300 to account for smaller samples. It then adjusts for competition strength and Champions League participation and rounds the final score to a whole number from 0 to 1000.</p>
-    </details>
   </>;
 }
