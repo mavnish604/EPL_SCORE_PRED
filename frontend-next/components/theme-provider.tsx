@@ -12,11 +12,15 @@ type ThemeProviderProps = {
 
 type ThemeProviderState = {
   theme: Theme
+  snow: boolean
+  setSnow: (enabled: boolean) => void
   setTheme: (theme: Theme) => void
 }
 
 const initialState: ThemeProviderState = {
   theme: "system",
+  snow: true,
+  setSnow: () => null,
   setTheme: () => null,
 }
 
@@ -33,6 +37,10 @@ export function ThemeProvider({
     }
     return defaultTheme;
   })
+
+  const [snow, setSnow] = useState(() =>
+    typeof window === "undefined" || localStorage.getItem("snowfall") !== "off"
+  )
 
   useEffect(() => {
     const root = window.document.documentElement
@@ -54,6 +62,11 @@ export function ThemeProvider({
 
   const value = {
     theme,
+    snow,
+    setSnow: (enabled: boolean) => {
+      localStorage.setItem("snowfall", enabled ? "on" : "off")
+      setSnow(enabled)
+    },
     setTheme: (theme: Theme) => {
       localStorage.setItem(storageKey, theme)
       setTheme(theme)

@@ -670,7 +670,7 @@ export default function MatchweekDashboard({ league, onOpenLab }: { league: Leag
           { label: "Remaining fixtures", value: fixtures.data ? String(fixtures.data.length).padStart(2, "0") : "–", detail: "in this window", icon: CalendarDays },
           { label: "Climbing the table", value: current.data && predicted.data ? String(movers).padStart(2, "0") : "–", detail: "compared with current standings", icon: ArrowUp },
         ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-4 rounded-2xl border border-border bg-card/60 px-5 py-4">
+          <div data-snow key={stat.label} className="flex items-center gap-4 rounded-2xl border border-border bg-card/60 px-5 py-4">
             <stat.icon aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{stat.label}</p>

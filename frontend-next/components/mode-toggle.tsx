@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useTheme } from "@/components/theme-provider"
 
 export function ModeToggle() {
-  const { setTheme } = useTheme()
+  const { setTheme, snow, setSnow } = useTheme()
 
   return (
     <DropdownMenu>
@@ -33,6 +35,10 @@ export function ModeToggle() {
         <DropdownMenuItem onClick={() => setTheme("system")}>
           System
         </DropdownMenuItem>
+        <DropdownMenuSeparator className="motion-reduce:hidden" />
+        <DropdownMenuCheckboxItem className="motion-reduce:hidden" checked={snow} onCheckedChange={setSnow}>
+          Snowfall
+        </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

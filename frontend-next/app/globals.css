@@ -4,27 +4,27 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f0f0e8;
-  --foreground: #1a1a1a;
-  --card: #f9f9f4;
-  --card-foreground: #1a1a1a;
-  --popover: #f9f9f4;
-  --popover-foreground: #1a1a1a;
-  --primary: #671e30;
-  --primary-foreground: #f0f0e8;
-  --secondary: #e6e3d8;
-  --secondary-foreground: #1a1a1a;
-  --muted: #e9e7dc;
-  --muted-foreground: #635f57;
-  --accent: #f2e5cf;
-  --accent-foreground: #671e30;
+  --background: #eef6fb;
+  --foreground: #10263a;
+  --card: #ffffff;
+  --card-foreground: #10263a;
+  --popover: #ffffff;
+  --popover-foreground: #10263a;
+  --primary: #a41935;
+  --primary-foreground: #eef6fb;
+  --secondary: #d8e9f4;
+  --secondary-foreground: #10263a;
+  --muted: #e1edf6;
+  --muted-foreground: #476179;
+  --accent: #ffebef;
+  --accent-foreground: #a41935;
   --destructive: #b82828;
-  --border: #dbd7ca;
-  --input: #ccc7b8;
-  --ring: #671e30;
-  --chart-1: #671e30;
+  --border: #c7dce9;
+  --input: #b4cddd;
+  --ring: #a41935;
+  --chart-1: #a41935;
   --chart-2: #cfa65b;
-  --chart-3: #1a1a1a;
+  --chart-3: #10263a;
   --chart-4: #e8c17f;
   --chart-5: #8f344b;
   --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
@@ -44,28 +44,28 @@
 
 .dark {
   color-scheme: dark;
-  --background: #1a1a1a;
-  --foreground: #f0f0e8;
-  --card: #222120;
-  --card-foreground: #f0f0e8;
-  --popover: #262423;
-  --popover-foreground: #f0f0e8;
-  --primary: #cfa65b;
-  --primary-foreground: #1a1a1a;
-  --secondary: #2a2726;
-  --secondary-foreground: #f0f0e8;
-  --muted: #242322;
-  --muted-foreground: #a8a399;
-  --accent: #311d22;
-  --accent-foreground: #e8c17f;
+  --background: #081727;
+  --foreground: #f1f9ff;
+  --card: #10263b;
+  --card-foreground: #f1f9ff;
+  --popover: #122d44;
+  --popover-foreground: #f1f9ff;
+  --primary: #ffd48b;
+  --primary-foreground: #081727;
+  --secondary: #1b3951;
+  --secondary-foreground: #f1f9ff;
+  --muted: #172f46;
+  --muted-foreground: #a4bed1;
+  --accent: #203c51;
+  --accent-foreground: #ffe0a9;
   --destructive: #ff6b6b;
-  --border: #322f2d;
-  --input: #3b3735;
-  --ring: #cfa65b;
-  --chart-1: #cfa65b;
-  --chart-2: #e8c17f;
+  --border: #254159;
+  --input: #35566e;
+  --ring: #ffd48b;
+  --chart-1: #ffd48b;
+  --chart-2: #ffe0a9;
   --chart-3: #671e30;
-  --chart-4: #f0f0e8;
+  --chart-4: #f1f9ff;
   --chart-5: #9e475d;
 }
 
@@ -160,4 +160,73 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .match-card:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+.grid-bg {
+  background-image: radial-gradient(ellipse 80% 560px at 62% 0, #62cce729, transparent);
+}
+.winter-hero {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(112deg, #081b32 30%, #123660 72%, #162741);
+}
+.winter-stadium {
+  position: relative;
+  isolation: isolate;
+  height: min(62vw, 22rem);
+  margin-top: -1rem;
+  background:
+    radial-gradient(ellipse at 28% 42%, #65cbff9c, transparent 50%),
+    radial-gradient(ellipse at 88% 52%, #d1255666, transparent 53%),
+    repeating-linear-gradient(119deg, transparent 0 14%, #92dfff12 14% 21%, transparent 21% 25%);
+  mask-image: linear-gradient(transparent, black 9%);
+}
+.winter-stadium::before {
+  content: "";
+  position: absolute;
+  inset: 24% -10% auto;
+  height: 30px;
+  transform: rotate(-12deg);
+  background: radial-gradient(circle, #fff 1px, #b5e8ff 2px, transparent 4px) 0 0 / 11px 10px;
+  filter: blur(1px) drop-shadow(0 0 7px #87dcff);
+  opacity: .8;
+}
+.winter-stadium::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 79%, #07192f80),
+    radial-gradient(circle, #fff9 1px, transparent 1.5px) 0 0 / 63px 79px,
+    radial-gradient(circle, #fff5 1px, transparent 2px) 20px 12px / 103px 57px;
+}
+.winter-stadium img {
+  position: absolute;
+  bottom: -39%;
+  height: 144%;
+  width: auto;
+  max-width: none;
+  left: 28%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 2px #caf3ff88) drop-shadow(0 6px 16px #04122788);
+}
+.winter-stadium img + img { left: 68%; bottom: -42%; }
+@media (width >= 48rem) {
+  .winter-stadium {
+    position: absolute;
+    inset: 0 0 0 44%;
+    height: auto;
+    margin: 0;
+    mask-image: linear-gradient(90deg, transparent, black 21%);
+  }
+  .winter-stadium img { left: 32%; height: clamp(106%, 47vw, 144%); bottom: auto; top: -5%; }
+  .winter-stadium img + img { left: 71%; top: -2%; }
+}
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
 }

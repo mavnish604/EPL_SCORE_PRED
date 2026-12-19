@@ -1,3 +1,4 @@
+import Snowfall from "@/components/Snowfall";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -135,6 +136,7 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider defaultTheme="dark" storageKey="epl-ui-theme">
           <AuthProvider>
+            <Snowfall />
             {children}
             <AuthModal />
           </AuthProvider>
